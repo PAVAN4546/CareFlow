@@ -1,0 +1,35 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Credentials and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+credentials.json
+
+# Local dbt settings and generated files
+profiles.yml
+target/
+logs/
+dbt_packages/
+
+# Generated datasets
+data/raw/*.csv
+data/processed/*.csv
+
+# Generated analysis
+outputs/*
+!outputs/.gitkeep
+
+# Jupyter and operating system
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
