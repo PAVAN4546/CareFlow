@@ -37,5 +37,5 @@ def main():
     print(df[required_columns].isna().sum().to_string())
 
 
-if __name__ == "_main_":
+if __name__ == "__main__":
     main()
