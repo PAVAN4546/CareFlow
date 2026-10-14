@@ -58,11 +58,13 @@ def test_invalid_loopback_probability_is_rejected():
             patients=10,
             loopback_probability=1.5,
         )
-        def test_zero_loopback_probability_never_generates_retriage():
-          df = generate_patient_data(
-              patients=100,
-              seed=42,
-              loopback_probability=0,
-          )
 
-          assert "Re-Triage" not in df["Activity_Name"].values
+
+def test_zero_loopback_probability_never_generates_retriage():
+    df = generate_patient_data(
+        patients=100,
+        seed=42,
+        loopback_probability=0,
+    )
+
+    assert "Re-Triage" not in df["Activity_Name"].values
