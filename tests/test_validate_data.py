@@ -48,3 +48,27 @@ def test_invalid_paperwork_status_is_detected(tmp_path):
     df.loc[0, "Paperwork_Status"] = "Unknown"
     errors = validate_data(save_csv(df, tmp_path))
     assert any("Paperwork_Status" in error for error in errors)
+
+
+def test_out_of_order_timestamps_are_detected(tmp_path):
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "Event_ID": ["EVT_001", "EVT_002"],
+        "Case_ID": ["CASE_001", "CASE_001"],
+        "Activity_Name": ["Registration", "Triage"],
+        "Timestamp": [
+            "2026-01-02 10:00:00",
+            "2026-01-02 09:00:00",
+        ],
+        "Department": ["Reception", "Emergency"],
+        "Doctor_ID": [None, None],
+        "Paperwork_Status": ["Complete", "Complete"],
+    })
+
+    csv_path = tmp_path / "out_of_order.csv"
+    df.to_csv(csv_path, index=False)
+
+    errors = validate_data(csv_path)
+
+    assert any("chronological" in error for error in errors)

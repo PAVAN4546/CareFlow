@@ -56,20 +56,23 @@ def validate_data(csv_path: str | Path) -> list[str]:
         errors.append("Event_ID values must be unique.")
 
     timestamps = pd.to_datetime(df["Timestamp"], errors="coerce")
+
     if timestamps.isna().any():
         errors.append("Timestamp contains invalid or missing values.")
     else:
-        # Event order must be chronological within each patient case.
-        ordered = df.assign(_timestamp=timestamps).sort_values(
-            ["Case_ID", "_timestamp"], kind="stable"
-        )
-        if not ordered.index.equals(
-            df.assign(_timestamp=timestamps)
-            .sort_values(["Case_ID", "_timestamp"], kind="stable")
-            .index
-        ):
-            errors.append("Could not verify chronological event ordering.")
+        # Check chronological order within each patient case.
+        timestamp_data = df.assign(_timestamp=timestamps)
 
+        out_of_order = timestamp_data.groupby(
+            "Case_ID", sort=False
+        )["_timestamp"].apply(
+            lambda values: not values.is_monotonic_increasing
+        )
+
+        if out_of_order.any():
+            errors.append(
+                "Timestamps must be chronological within each patient case."
+            )
     doctor_required = df["Activity_Name"].isin(DOCTOR_REQUIRED_ACTIVITIES)
     if df.loc[doctor_required, "Doctor_ID"].isna().any():
         errors.append("Doctor-required activities have missing Doctor_ID values.")
