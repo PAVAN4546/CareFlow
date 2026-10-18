@@ -5,3 +5,6 @@ __pycache__/
 data/raw/*.csv
 outputs/*
 .pytest_cache/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/

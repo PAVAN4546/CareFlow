@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_patient_events
+    description: "Cleaned staging view of synthetic CareFlow patient events."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: case_id
+        data_tests:
+          - not_null
+
+      - name: activity_name
+        data_tests:
+          - not_null
+
+      - name: event_timestamp
+        data_tests:
+          - not_null
+
+      - name: event_sequence
+        # No test here: this column belongs to the intermediate model.
