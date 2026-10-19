@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_patient_journeys
+    description: "Chronologically ordered synthetic patient events."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: case_id
+        data_tests:
+          - not_null
+
+      - name: event_sequence
+        data_tests:
+          - not_null
+
+  - name: int_retriage_analysis
+    description: "Synthetic patient re-triage event analysis."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: case_id
+        data_tests:
+          - not_null
+
+      - name: minutes_since_previous_event
+        data_tests:
+          - not_null

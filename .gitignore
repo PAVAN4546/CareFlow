@@ -1,7 +1,7 @@
-
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
+*.pyc
 .pytest_cache/
 .venv/
 venv/
@@ -20,6 +20,9 @@ profiles.yml
 target/
 logs/
 dbt_packages/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
 
 # Generated datasets
 data/raw/*.csv
