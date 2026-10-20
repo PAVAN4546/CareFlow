@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: mart_activity_summary
+    description: "Summarizes event counts and unique patients for each activity in the synthetic CareFlow dataset."
+    columns:
+      - name: activity_name
+        description: "Name of the patient journey activity."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: total_events
+        description: "Total recorded events for the activity."
+        data_tests:
+          - not_null
+
+      - name: unique_patients
+        description: "Number of distinct patient cases associated with the activity."
+        data_tests:
+          - not_null
