@@ -1,0 +1,21 @@
+﻿Total Patients =
+DISTINCTCOUNT(patient_events[Case_ID])
+
+Total Events =
+COUNTROWS(patient_events)
+
+Re-triage Events =
+CALCULATE(
+    COUNTROWS(patient_events),
+    FILTER(
+        patient_events,
+        TRIM(patient_events[Activity_Name]) = "Re-Triage"
+    )
+)
+
+Re-triage Rate =
+DIVIDE(
+    [Re-triage Events],
+    [Total Patients],
+    0
+)
