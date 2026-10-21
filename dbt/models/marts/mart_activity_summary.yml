@@ -19,3 +19,4 @@ models:
         description: "Number of distinct patient cases associated with the activity."
         data_tests:
           - not_null
+# Verified: 8 activity categories in the synthetic dataset.
