@@ -58,3 +58,32 @@ def test_all_allowed_activities_are_accepted(tmp_path):
         "Activity_Name contains unknown activity values." in error
         for error in errors
     )
+
+def test_duplicate_event_ids_are_rejected(tmp_path):
+    data = pd.DataFrame([
+        {
+            "Event_ID": "EVT_1",
+            "Case_ID": "CASE_1",
+            "Activity_Name": "Registration",
+            "Timestamp": "2026-01-01 10:00:00",
+            "Department": "Reception",
+            "Doctor_ID": "",
+            "Paperwork_Status": "Pending",
+        },
+        {
+            "Event_ID": "EVT_1",
+            "Case_ID": "CASE_1",
+            "Activity_Name": "Triage",
+            "Timestamp": "2026-01-01 10:01:00",
+            "Department": "Emergency",
+            "Doctor_ID": "",
+            "Paperwork_Status": "Pending",
+        },
+    ])
+
+    csv_path = tmp_path / "duplicate_events.csv"
+    data.to_csv(csv_path, index=False)
+
+    errors = validate_data(csv_path)
+
+    assert "Event_ID values must be unique." in errors
