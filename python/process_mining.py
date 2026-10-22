@@ -17,22 +17,28 @@ REQUIRED_COLUMNS = [
 ]
 
 
-def main():
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(f"Dataset not found: {INPUT_FILE}")
+def main(input_file=INPUT_FILE, output_dir=OUTPUT_DIR):
+    if not input_file.exists():
+        raise FileNotFoundError(f"Dataset not found: {input_file}")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    df = pd.read_csv(INPUT_FILE)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    df = pd.read_csv(input_file)
 
     missing = set(REQUIRED_COLUMNS) - set(df.columns)
     if missing:
-        raise ValueError(f"Missing required columns: {sorted(missing)}")
+        raise ValueError(
+            f"Missing required columns: {sorted(missing)}"
+        )
 
-    df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="coerce")
+    df["Timestamp"] = pd.to_datetime(
+        df["Timestamp"], errors="coerce"
+    )
 
     if df["Timestamp"].isna().any():
         raise ValueError("Some timestamps are missing or invalid.")
+
+    if df["Event_ID"].isna().any():
+        raise ValueError("Event_ID contains missing values.")
 
     if df["Event_ID"].duplicated().any():
         raise ValueError("Duplicate Event_ID values detected.")
@@ -41,6 +47,10 @@ def main():
         raise ValueError("Case_ID or Activity_Name contains missing values.")
 
     df["Activity_Name"] = df["Activity_Name"].astype(str).str.strip()
+
+    if df["Activity_Name"].eq("").any():
+        raise ValueError("Activity_Name contains empty values.")
+
     df = df.sort_values(
         ["Case_ID", "Timestamp", "Event_ID"]
     ).reset_index(drop=True)
@@ -56,7 +66,7 @@ def main():
         .sort_values("event_count", ascending=False)
     )
     activity_counts.to_csv(
-        OUTPUT_DIR / "activity_counts.csv", index=False
+        output_dir / "activity_counts.csv", index=False
     )
 
     # 2. Ordered patient journeys
@@ -73,21 +83,24 @@ def main():
         )
         .reset_index()
     )
+
     journeys["elapsed_minutes"] = (
         journeys["last_event"] - journeys["first_event"]
     ).dt.total_seconds() / 60
+
     journeys.to_csv(
-        OUTPUT_DIR / "patient_journeys.csv", index=False
+        output_dir / "patient_journeys.csv", index=False
     )
 
     # 3. Directly-follows activity transitions
-    df["next_activity"] = df.groupby("Case_ID")["Activity_Name"].shift(-1)
+    df["next_activity"] = (
+        df.groupby("Case_ID")["Activity_Name"].shift(-1)
+    )
+
     transitions = df.dropna(subset=["next_activity"])
 
     transition_counts = (
-        transitions.groupby(
-            ["Activity_Name", "next_activity"]
-        )
+        transitions.groupby(["Activity_Name", "next_activity"])
         .size()
         .reset_index(name="transition_count")
         .rename(
@@ -98,11 +111,12 @@ def main():
         )
         .sort_values("transition_count", ascending=False)
     )
+
     transition_counts.to_csv(
-        OUTPUT_DIR / "activity_transitions.csv", index=False
+        output_dir / "activity_transitions.csv", index=False
     )
 
-    # 4. Re-triage events and their preceding activity
+    # 4. Re-triage analysis
     df["previous_activity"] = (
         df.groupby("Case_ID")["Activity_Name"].shift(1)
     )
@@ -131,19 +145,24 @@ def main():
     ].rename(columns={"Timestamp": "retriage_timestamp"})
 
     retriage_analysis.to_csv(
-        OUTPUT_DIR / "retriage_analysis.csv", index=False
+        output_dir / "retriage_analysis.csv", index=False
     )
 
-    print("PROCESS MINING ANALYSIS COMPLETED")
+    # 5. Summary report
+    print("\nPROCESS MINING ANALYSIS COMPLETED")
+    print("---------------------------------")
     print(f"Input events: {len(df)}")
     print(f"Unique patient cases: {df['Case_ID'].nunique()}")
     print(f"Unique activities: {df['Activity_Name'].nunique()}")
     print(f"Re-triage events: {len(retriage)}")
-    print(f"Output directory: {OUTPUT_DIR}")
+    print(f"Output directory: {output_dir}")
+
     print("\nActivity counts:")
     print(activity_counts.to_string(index=False))
+
     print("\nTop 10 activity transitions:")
     print(transition_counts.head(10).to_string(index=False))
+
     print("\nRe-triage events by previous activity:")
     print(
         retriage["previous_activity"]
