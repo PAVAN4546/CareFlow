@@ -63,6 +63,11 @@ def validate_data(csv_path: str | Path) -> list[str]:
         if df[column].isna().any():
             errors.append(f"{column} contains missing values.")
 
+        if df[column].dtype == "object":
+            blank_values = df[column].astype("string").str.strip().eq("").fillna(False)
+            if blank_values.any():
+                errors.append(f"{column} contains blank values.")
+
     if df["Event_ID"].duplicated().any():
         errors.append("Event_ID values must be unique.")
 
