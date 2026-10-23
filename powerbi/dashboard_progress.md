@@ -30,3 +30,12 @@ CareFlow: Clinical Pathway Process Mining
 
 ## Data Limitations
 The dataset is simulated for project development. Elapsed time between recorded events should not automatically be interpreted as actual hospital waiting time.
+
+## Latest KPI Validation — 23 October 2026
+- Total event records verified from the CSV: 5,952.
+- Unique patient cases verified: 1,000.
+- Re-triage events verified: 245.
+- Re-triage events per patient case: 24.5%.
+- Validation method: PowerShell calculations against data/raw/patient_events.csv.
+- Interpretation note: 24.5% is the number of re-triage events divided by unique patient cases; it is not the percentage of patients who experienced re-triage.
+- Integration status: BigQuery/dbt and process-mining outputs still require verification before final dashboard integration.
