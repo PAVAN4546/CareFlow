@@ -1,4 +1,4 @@
-﻿with patient_summary as (
+with patient_summary as (
 
     select
         count(distinct case_id) as total_patients,
