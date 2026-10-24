@@ -1,53 +1,219 @@
-﻿import csv
+﻿
+import csv
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
-source = Path("data/raw/patient_events.csv")
-output = Path("outputs")
-output.mkdir(parents=True, exist_ok=True)
 
-if not source.exists() or source.stat().st_size == 0:
-    raise SystemExit("Dataset missing. Generate data before running process mining.")
+def main(
+    input_file=Path("data/raw/patient_events.csv"),
+    output_dir=Path("outputs"),
+):
+    """Analyze patient event logs and generate process-mining outputs."""
 
-with source.open("r", newline="", encoding="utf-8-sig") as file:
-    events = list(csv.DictReader(file))
+    input_file = Path(input_file)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-required = {"Case_ID", "Activity_Name", "Timestamp"}
-if not events or not required.issubset(events[0].keys()):
-    raise SystemExit("Dataset is empty or required columns are missing.")
+    if not input_file.exists() or input_file.stat().st_size == 0:
+        raise FileNotFoundError(
+            f"Dataset missing or empty: {input_file}"
+        )
 
-for event in events:
-    event["Timestamp"] = event["Timestamp"].strip()
+    with input_file.open(
+        "r", newline="", encoding="utf-8-sig"
+    ) as file:
+        reader = csv.DictReader(file)
+        required = {"Event_ID", "Case_ID", "Activity_Name", "Timestamp"}
 
-events.sort(key=lambda event: (event["Case_ID"], event["Timestamp"]))
+        if not reader.fieldnames or not required.issubset(
+            reader.fieldnames
+        ):
+            raise ValueError(
+                f"Dataset must contain these columns: {sorted(required)}"
+            )
 
-activity_counts = Counter(event["Activity_Name"].strip() for event in events)
-journeys = defaultdict(list)
+        events = list(reader)
 
-for event in events:
-    journeys[event["Case_ID"]].append(event["Activity_Name"].strip())
+    if not events:
+        raise ValueError("Dataset contains no events.")
 
-variants = Counter(
-    " -> ".join(activities) for activities in journeys.values()
-)
+    # Normalize values and parse timestamps.
+    for event in events:
+        event["Event_ID"] = (event.get("Event_ID") or "").strip()
+        event["Case_ID"] = (event.get("Case_ID") or "").strip()
+        event["Activity_Name"] = (
+            event.get("Activity_Name") or ""
+        ).strip()
+        event["Timestamp"] = (
+            event.get("Timestamp") or ""
+        ).strip()
 
-with (output / "activity_frequency.csv").open("w", newline="", encoding="utf-8") as file:
-    writer = csv.writer(file)
-    writer.writerow(["Activity_Name", "Event_Count"])
-    writer.writerows(activity_counts.most_common())
+        if not event["Case_ID"] or not event["Activity_Name"]:
+            raise ValueError(
+                "Every event must have a Case_ID and Activity_Name."
+            )
 
-with (output / "process_variants.csv").open("w", newline="", encoding="utf-8") as file:
-    writer = csv.writer(file)
-    writer.writerow(["Process_Variant", "Patient_Count"])
-    writer.writerows(variants.most_common())
+        event["_datetime"] = datetime.fromisoformat(
+            event["Timestamp"].replace("Z", "+00:00")
+        )
 
-retriage_cases = sum(
-    any(activity == "Re-Triage" for activity in activities)
-    for activities in journeys.values()
-)
+    # Sort chronologically within each patient case.
+    events.sort(
+        key=lambda event: (
+            event["Case_ID"],
+            event["_datetime"],
+            event["Event_ID"],
+        )
+    )
 
-print(f"Patients analyzed: {len(journeys)}")
-print(f"Events analyzed: {len(events)}")
-print(f"Distinct process variants: {len(variants)}")
-print(f"Patients with re-triage: {retriage_cases}")
-print("Outputs saved in outputs/activity_frequency.csv and outputs/process_variants.csv")
+    journeys = defaultdict(list)
+    activity_counts = Counter()
+    activity_cases = defaultdict(set)
+    transitions = Counter()
+    retriage_rows = []
+
+    for event in events:
+        case_id = event["Case_ID"]
+        activity = event["Activity_Name"]
+        journeys[case_id].append(event)
+        activity_counts[activity] += 1
+        activity_cases[activity].add(case_id)
+
+    # Analyze consecutive activities and re-triage events.
+    for case_id, case_events in journeys.items():
+        for index, event in enumerate(case_events):
+            if index > 0:
+                previous = case_events[index - 1]
+                transitions[
+                    (
+                        previous["Activity_Name"],
+                        event["Activity_Name"],
+                    )
+                ] += 1
+
+                if event["Activity_Name"].casefold() == "re-triage":
+                    minutes = (
+                        event["_datetime"] - previous["_datetime"]
+                    ).total_seconds() / 60
+
+                    retriage_rows.append({
+                        "Event_ID": event["Event_ID"],
+                        "Case_ID": case_id,
+                        "Timestamp": event["Timestamp"],
+                        "previous_activity": previous["Activity_Name"],
+                        "minutes_since_previous_event": minutes,
+                    })
+
+    # 1. Activity counts.
+    write_csv(
+        output_dir / "activity_counts.csv",
+        ["Activity_Name", "event_count", "unique_cases"],
+        [
+            {
+                "Activity_Name": activity,
+                "event_count": count,
+                "unique_cases": len(activity_cases[activity]),
+            }
+            for activity, count in activity_counts.most_common()
+        ],
+    )
+
+    # 2. Patient journeys and elapsed time.
+    journey_rows = []
+    variants = Counter()
+
+    for case_id, case_events in journeys.items():
+        activities = [
+            event["Activity_Name"] for event in case_events
+        ]
+        elapsed = (
+            case_events[-1]["_datetime"]
+            - case_events[0]["_datetime"]
+        ).total_seconds() / 60
+
+        journey_rows.append({
+            "Case_ID": case_id,
+            "event_count": len(case_events),
+            "activities": " > ".join(activities),
+            "elapsed_minutes": elapsed,
+        })
+
+        variants[" -> ".join(activities)] += 1
+
+    write_csv(
+        output_dir / "patient_journeys.csv",
+        ["Case_ID", "event_count", "activities", "elapsed_minutes"],
+        journey_rows,
+    )
+
+    # 3. Activity transitions.
+    write_csv(
+        output_dir / "activity_transitions.csv",
+        ["from_activity", "to_activity", "transition_count"],
+        [
+            {
+                "from_activity": source,
+                "to_activity": target,
+                "transition_count": count,
+            }
+            for (source, target), count in transitions.most_common()
+        ],
+    )
+
+    # 4. Re-triage analysis.
+    write_csv(
+        output_dir / "retriage_analysis.csv",
+        [
+            "Event_ID",
+            "Case_ID",
+            "Timestamp",
+            "previous_activity",
+            "minutes_since_previous_event",
+        ],
+        retriage_rows,
+    )
+
+    # Preserve the original output filenames for compatibility.
+    write_csv(
+        output_dir / "activity_frequency.csv",
+        ["Activity_Name", "Event_Count"],
+        [
+            {"Activity_Name": activity, "Event_Count": count}
+            for activity, count in activity_counts.most_common()
+        ],
+    )
+
+    write_csv(
+        output_dir / "process_variants.csv",
+        ["Process_Variant", "Patient_Count"],
+        [
+            {"Process_Variant": variant, "Patient_Count": count}
+            for variant, count in variants.most_common()
+        ],
+    )
+
+    print(f"Patients analyzed: {len(journeys)}")
+    print(f"Events analyzed: {len(events)}")
+    print(f"Distinct process variants: {len(variants)}")
+    print(f"Patients with re-triage: {len(set(row['Case_ID'] for row in retriage_rows))}")
+    print(f"Outputs saved to: {output_dir.resolve()}")
+
+    return {
+        "patients": len(journeys),
+        "events": len(events),
+        "variants": len(variants),
+        "retriage_events": len(retriage_rows),
+    }
+
+
+def write_csv(path, fieldnames, rows):
+    """Write dictionaries to a CSV file with a consistent header."""
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    main()
