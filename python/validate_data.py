@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 import pandas as pd
 
@@ -38,8 +38,9 @@ def validate_data(csv_path: str | Path) -> list[str]:
         return [f"File not found: {path}"]
 
     try:
-        df = pd.read_csv(path)
-    except (OSError, pd.errors.ParserError) as exc:
+        # Preserve blank strings so we can detect whitespace-only values.
+        df = pd.read_csv(path, keep_default_na=False)
+    except (OSError, pd.errors.ParserError, UnicodeDecodeError) as exc:
         return [f"Could not read CSV: {exc}"]
 
     errors = []
@@ -49,9 +50,9 @@ def validate_data(csv_path: str | Path) -> list[str]:
         return [f"Missing columns: {sorted(missing_columns)}"]
 
     if df.empty:
-        errors.append("Dataset is empty.")
-        return errors
+        return ["Dataset is empty."]
 
+    # Check missing and blank values in required fields.
     for column in [
         "Event_ID",
         "Case_ID",
@@ -60,17 +61,19 @@ def validate_data(csv_path: str | Path) -> list[str]:
         "Department",
         "Paperwork_Status",
     ]:
-        if df[column].isna().any():
-            errors.append(f"{column} contains missing values.")
+        values = df[column].astype("string")
+        blank_values = values.str.strip().eq("").fillna(False)
 
-        if df[column].dtype == "object":
-            blank_values = df[column].astype("string").str.strip().eq("").fillna(False)
-            if blank_values.any():
-                errors.append(f"{column} contains blank values.")
+        if blank_values.any():
+            errors.append(
+                f"{column} contains missing or blank values."
+            )
 
+    # Event IDs must be unique.
     if df["Event_ID"].duplicated().any():
         errors.append("Event_ID values must be unique.")
 
+    # Validate timestamps.
     timestamps = pd.to_datetime(df["Timestamp"], errors="coerce")
 
     if timestamps.isna().any():
@@ -89,15 +92,31 @@ def validate_data(csv_path: str | Path) -> list[str]:
             errors.append(
                 "Timestamps must be chronological within each patient case."
             )
+
+    # Activity names must belong to the allowed activity list.
     invalid_activities = ~df["Activity_Name"].isin(ALLOWED_ACTIVITIES)
+
     if invalid_activities.any():
         errors.append("Activity_Name contains unknown activity values.")
 
-    doctor_required = df["Activity_Name"].isin(DOCTOR_REQUIRED_ACTIVITIES)
-    if df.loc[doctor_required, "Doctor_ID"].isna().any():
-        errors.append("Doctor-required activities have missing Doctor_ID values.")
+    # Doctor IDs are required for specific activities.
+    doctor_required = df["Activity_Name"].isin(
+        DOCTOR_REQUIRED_ACTIVITIES
+    )
 
-    invalid_paperwork = ~df["Paperwork_Status"].isin(["Pending", "Complete"])
+    doctor_ids = df.loc[doctor_required, "Doctor_ID"].astype("string")
+    missing_doctor_ids = doctor_ids.str.strip().eq("").fillna(False)
+
+    if missing_doctor_ids.any():
+        errors.append(
+            "Doctor-required activities have missing Doctor_ID values."
+        )
+
+    # Paperwork status must be valid.
+    invalid_paperwork = ~df["Paperwork_Status"].isin(
+        ["Pending", "Complete"]
+    )
+
     if invalid_paperwork.any():
         errors.append("Paperwork_Status must be Pending or Complete.")
 
