@@ -1,0 +1,32 @@
+﻿# CareFlow Power BI Dashboard Progress
+
+## Project
+CareFlow: Clinical Pathway Process Mining
+
+## Work Completed
+- Added the Power BI dashboard plan and DAX measures.
+- Added the dashboard specification to the shared repository.
+- Connected the synthetic patient event CSV to Power BI Desktop.
+- Verified that the dataset contains 5,952 event rows and 1,000 unique patient cases.
+- Displayed the Total Patients and Total Events measures on the report canvas.
+
+## Existing KPI Measures
+- Total Patients
+- Total Events
+- Re-triage Rate
+
+## Dashboard Pages Planned
+1. Executive Overview
+2. Patient Journey
+3. Bottleneck Analysis
+4. Conformance Analysis
+
+## Next Steps
+- Format KPI cards to display complete numbers and align them neatly.
+- Add a re-triage events KPI.
+- Build activity and patient journey visuals.
+- Validate dashboard figures against the BigQuery/dbt outputs.
+- Save and review the Power BI report before sharing it.
+
+## Data Limitations
+The dataset is simulated for project development. Elapsed time between recorded events should not automatically be interpreted as actual hospital waiting time.
