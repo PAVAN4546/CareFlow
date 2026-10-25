@@ -1,0 +1,17 @@
+﻿version: 2
+
+sources:
+  - name: careflow_raw
+    schema: raw
+    description: "Raw synthetic CareFlow patient event data in BigQuery."
+    tables:
+      - name: patient_events
+        description: "One row per patient event."
+        columns:
+          - name: Event_ID
+          - name: Case_ID
+          - name: Activity_Name
+          - name: Timestamp
+          - name: Department
+          - name: Doctor_ID
+          - name: Paperwork_Status
