@@ -39,3 +39,30 @@ The dataset is simulated for project development. Elapsed time between recorded 
 - Validation method: PowerShell calculations against data/raw/patient_events.csv.
 - Interpretation note: 24.5% is the number of re-triage events divided by unique patient cases; it is not the percentage of patients who experienced re-triage.
 - Integration status: BigQuery/dbt and process-mining outputs still require verification before final dashboard integration.
+
+## KPI and Integration Verification — 25 October 2026
+
+### Verified Local Dataset
+- Total event rows: 5,952.
+- Unique patient cases: 1,000.
+- Re-triage events: 245.
+- Unique patients with re-triage: 245.
+- Patients with re-triage: 24.5%.
+- Doctor Consultation events: 1,245.
+- Lab Test events: 367.
+- X-Ray events: 95.
+
+### KPI Definitions
+- Total Patients: distinct count of Case_ID.
+- Total Events: count of event rows.
+- Re-triage Events: count of events named Re-Triage.
+- Patients With Re-Triage: distinct patient count among Re-Triage events.
+- Patients With Re-Triage %: patients with re-triage divided by total patients.
+- Re-triage Events per 100 Patients: re-triage event count divided by total patients, multiplied by 100.
+
+### Integration Status
+- The dbt KPI SQL model defines total patients, total events, re-triage events, patients with re-triage, registration events, doctor consultation events, and discharge events.
+- Local dataset values have been checked using Python.
+- dbt execution and comparison of its actual output with Power BI remain pending.
+- Process-mining outputs must be checked on the Member 3 branch before claiming full integration.
+- The dataset is synthetic. Event intervals must not automatically be interpreted as actual hospital waiting times.
