@@ -66,3 +66,25 @@ The dataset is simulated for project development. Elapsed time between recorded 
 - dbt execution and comparison of its actual output with Power BI remain pending.
 - Process-mining outputs must be checked on the Member 3 branch before claiming full integration.
 - The dataset is synthetic. Event intervals must not automatically be interpreted as actual hospital waiting times.
+
+## Power BI Validation — 25 October 2026
+
+### Executive Overview
+- Verified Total Patients: 1,000.
+- Verified Total Events: 5,952.
+- Verified Re-triage Events: 245.
+- Verified Re-triage Rate: 24.50%.
+- Added the patient re-triage comparison visual.
+
+### Patient Journey
+- Added Paperwork_Status to the patient event table.
+- Added the Patient Re-Triage Status card.
+- Verified that CASE_00002 displays No Re-Triage.
+- Verified that CASE_00007 displays Re-Triage Occurred.
+- Verified that the patient selector updates the displayed events and status.
+
+### Remaining Validation
+- Verify the clipped data label on the patient re-triage comparison chart.
+- Compare Power BI KPIs against executed dbt model output.
+- Validate process-mining outputs against Member 3's implementation.
+- Continue treating the dataset as synthetic; event intervals are not automatically actual hospital waiting times.
