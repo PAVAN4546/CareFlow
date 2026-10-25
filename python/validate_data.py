@@ -12,6 +12,17 @@ REQUIRED_COLUMNS = [
     "Paperwork_Status",
 ]
 
+ALLOWED_ACTIVITIES = {
+    "Registration",
+    "Triage",
+    "Doctor Consultation",
+    "Lab Test",
+    "X-Ray",
+    "Re-Triage",
+    "Treatment",
+    "Discharge",
+}
+
 DOCTOR_REQUIRED_ACTIVITIES = {
     "Doctor Consultation",
     "Re-Triage",
@@ -52,6 +63,11 @@ def validate_data(csv_path: str | Path) -> list[str]:
         if df[column].isna().any():
             errors.append(f"{column} contains missing values.")
 
+        if df[column].dtype == "object":
+            blank_values = df[column].astype("string").str.strip().eq("").fillna(False)
+            if blank_values.any():
+                errors.append(f"{column} contains blank values.")
+
     if df["Event_ID"].duplicated().any():
         errors.append("Event_ID values must be unique.")
 
@@ -73,6 +89,10 @@ def validate_data(csv_path: str | Path) -> list[str]:
             errors.append(
                 "Timestamps must be chronological within each patient case."
             )
+    invalid_activities = ~df["Activity_Name"].isin(ALLOWED_ACTIVITIES)
+    if invalid_activities.any():
+        errors.append("Activity_Name contains unknown activity values.")
+
     doctor_required = df["Activity_Name"].isin(DOCTOR_REQUIRED_ACTIVITIES)
     if df.loc[doctor_required, "Doctor_ID"].isna().any():
         errors.append("Doctor-required activities have missing Doctor_ID values.")

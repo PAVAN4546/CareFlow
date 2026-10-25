@@ -72,3 +72,11 @@ def test_out_of_order_timestamps_are_detected(tmp_path):
     errors = validate_data(csv_path)
 
     assert any("chronological" in error for error in errors)
+
+def test_blank_case_id_is_detected(tmp_path):
+    df = generate_patient_data(patients=5, seed=42)
+    df.loc[0, "Case_ID"] = "   "
+
+    errors = validate_data(save_csv(df, tmp_path))
+
+    assert any("Case_ID" in error for error in errors)
