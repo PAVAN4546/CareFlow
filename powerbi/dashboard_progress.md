@@ -88,3 +88,114 @@ The dataset is simulated for project development. Elapsed time between recorded 
 - Compare Power BI KPIs against executed dbt model output.
 - Validate process-mining outputs against Member 3's implementation.
 - Continue treating the dataset as synthetic; event intervals are not automatically actual hospital waiting times.
+
+## Patient Journey Review — 26 October 2026
+
+- Reviewed the patient event table and case selector.
+- Confirmed the Patient Re-Triage Status card is displayed on the Patient Journey page.
+- Patient-specific status validation for CASE_00002 and CASE_00007: pending reconfirmation.
+- Reviewed table readability and visual alignment.
+- BigQuery/dbt KPI comparison remains pending.
+- Dataset is synthetic; event intervals are not necessarily actual hospital waiting times.
+
+## Dashboard Validation Checklist
+
+### 1. Executive Overview
+- Confirm the Total Patients KPI displays 1,000 for the current dataset.
+- Confirm the Total Events KPI displays 5,952 for the current dataset.
+- Confirm the Re-Triage Events KPI displays 245 for the current dataset.
+- Confirm the Re-Triage Rate KPI displays 24.50% for the current dataset.
+- Check that KPI cards use consistent number formatting.
+- Check that KPI titles are readable at normal report zoom.
+- Verify that the activity chart includes the expected activity categories.
+- Confirm chart labels are not clipped or hidden.
+- Check that chart legends do not overlap the visual area.
+- Confirm that the page title is consistent with the dashboard specification.
+
+### 2. Patient Journey
+- Confirm the case selector is visible and usable.
+- Confirm the patient event table displays the selected case.
+- Check that event timestamps are displayed in chronological order.
+- Confirm activity names are readable in the event table.
+- Check that department values are visible where available.
+- Confirm that the Patient Re-Triage Status card is present.
+- Test the status card with CASE_00002.
+- Record the observed status for CASE_00002 after checking the data.
+- Test the status card with CASE_00007.
+- Record the observed status for CASE_00007 after checking the data.
+- Do not mark either test as passed before verifying the result.
+- Check that changing the case selector updates the relevant visuals.
+- Verify that blank optional values do not make the table unreadable.
+- Check table alignment and column widths.
+
+### 3. Bottleneck Analysis
+- Confirm the page contains the intended bottleneck visuals.
+- Verify the activity categories shown against the available event data.
+- Check the ordering of activities in charts and tables.
+- Confirm titles describe the metric being displayed.
+- Check that comparison charts use consistent units.
+- Avoid labelling elapsed event intervals as confirmed hospital waiting times.
+- Keep conclusions limited to what the synthetic data supports.
+- Check that filters do not unexpectedly remove required categories.
+- Confirm labels remain readable when the page is viewed at normal zoom.
+
+### 4. Conformance Analysis
+- Confirm the page contains the planned conformance visuals.
+- Check that process deviations are described clearly.
+- Verify that re-triage events are distinguished from other activities.
+- Confirm that counts match the data used by the report.
+- Avoid claiming a real hospital process has been validated.
+- Document any unavailable process-mining outputs.
+- Recheck visuals after changes to model relationships or filters.
+
+### 5. Data and KPI Validation
+- Use the current generated dataset as the dashboard validation baseline.
+- Confirm the expected total patient count is 1,000.
+- Confirm the expected total event count is 5,952.
+- Confirm the expected re-triage event count is 245.
+- Confirm the expected re-triage rate is 24.50%.
+- Recalculate the rate if the underlying dataset changes.
+- Check whether measures count distinct patients or individual events.
+- Confirm that each KPI uses the intended counting logic.
+- Compare Power BI measures with verified SQL or dbt results when available.
+- Record differences instead of assuming that different totals are equivalent.
+- Keep BigQuery/dbt comparisons marked as pending until executed.
+- Keep process-mining comparisons marked as pending until reviewed.
+
+### 6. Report Usability
+- Use consistent font sizes for titles and labels.
+- Align KPI cards and charts across each report page.
+- Keep visual spacing consistent.
+- Use clear titles for all report pages.
+- Confirm slicers have understandable labels.
+- Test the report after changing each important slicer.
+- Check that no visual covers another visual.
+- Review the report at normal desktop zoom.
+- Save the Power BI file after confirmed changes.
+- Reopen the saved file to check that the report loads correctly.
+
+### 7. Integration and Handover
+- Coordinate the KPI comparison with Member 2's dbt work.
+- Coordinate process-mining validation with Member 3.
+- Coordinate dataset changes with Member 1.
+- Keep integration findings in the shared CareFlow repository.
+- Record unresolved issues in the project documentation.
+- Do not describe pending integration as completed.
+- Review the Git diff before staging files.
+- Check whitespace errors before committing.
+- Stage only the files intended for this task.
+- Push changes to the member4-powerbi branch.
+- Verify the branch status after pushing.
+- Confirm the commit appears in the remote repository.
+- Check Infotact to confirm whether the commit has been counted.
+
+### 8. Data Limitations
+- CareFlow currently uses simulated patient event data.
+- Synthetic records support development and demonstration.
+- Synthetic records do not establish actual hospital performance.
+- Event intervals are not automatically equivalent to waiting times.
+- Missing optional values should be reported accurately.
+- Dashboard totals depend on the dataset version and filters.
+- Recheck KPI values whenever the source dataset changes.
+- Keep assumptions visible to reviewers.
+- Separate confirmed findings from pending validation.
