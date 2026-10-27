@@ -1,0 +1,45 @@
+﻿version: 2
+
+models:
+  - name: mart_careflow_kpis
+    description: "Summary KPIs for CareFlow patient journeys and re-triage."
+    columns:
+      - name: total_patients
+        description: "Number of distinct patient cases."
+        data_tests:
+          - not_null
+
+      - name: total_events
+        description: "Total patient journey events."
+        data_tests:
+          - not_null
+
+      - name: retriage_events
+        description: "Total re-triage events."
+        data_tests:
+          - not_null
+
+      - name: patients_with_retriage
+        description: "Distinct patient cases with re-triage events."
+        data_tests:
+          - not_null
+
+      - name: retriage_rate_pct
+        description: "Percentage of patient cases with re-triage, rounded to two decimal places."
+        data_tests:
+          - not_null
+
+      - name: registration_events
+        description: "Total registration events."
+        data_tests:
+          - not_null
+
+      - name: doctor_consultation_events
+        description: "Total doctor consultation events."
+        data_tests:
+          - not_null
+
+      - name: discharge_events
+        description: "Total discharge events."
+        data_tests:
+          - not_null

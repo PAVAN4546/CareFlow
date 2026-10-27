@@ -19,15 +19,9 @@ retriage_summary as (
 activity_summary as (
 
     select
-        countif(
-            lower(trim(activity_name)) = 'discharge'
-        ) as discharge_events,
-        countif(
-            lower(trim(activity_name)) = 'doctor consultation'
-        ) as doctor_consultation_events,
-        countif(
-            lower(trim(activity_name)) = 'registration'
-        ) as registration_events
+        countif(lower(trim(activity_name)) = 'discharge') as discharge_events,
+        countif(lower(trim(activity_name)) = 'doctor consultation') as doctor_consultation_events,
+        countif(lower(trim(activity_name)) = 'registration') as registration_events
     from {{ ref('int_patient_journeys') }}
 
 )
@@ -37,6 +31,10 @@ select
     p.total_events,
     r.retriage_events,
     r.patients_with_retriage,
+    round(
+        safe_divide(r.patients_with_retriage, p.total_patients) * 100,
+        2
+    ) as retriage_rate_pct,
     a.registration_events,
     a.doctor_consultation_events,
     a.discharge_events
