@@ -199,3 +199,33 @@ The dataset is simulated for project development. Elapsed time between recorded 
 - Recheck KPI values whenever the source dataset changes.
 - Keep assumptions visible to reviewers.
 - Separate confirmed findings from pending validation.
+
+## Integration Update — 27 October 2026
+
+### Member 2 dbt and BigQuery Verification
+- Confirmed that the dbt build completed successfully.
+- Confirmed that all 5 dbt models built successfully.
+- Confirmed that all 25 data tests passed with zero errors.
+- Verified the actual mart_careflow_kpis output in BigQuery.
+- Total patients: 1,000.
+- Total events: 5,952.
+- Re-triage events: 245.
+- Patients with re-triage: 245.
+- Re-triage rate: 24.50%.
+- Registration events: 1,000.
+- Doctor consultation events: 1,245.
+
+### Remaining Member 4 Tasks
+- Compare the verified BigQuery KPI values against the measures displayed in Power BI Desktop.
+- Verify and fix the clipped chart label.
+- Confirm the remaining KPI columns, including discharge events, against BigQuery.
+- Validate process-mining outputs with Member 3.
+- Resolve direct BigQuery connectivity for Member 4 if required.
+
+### Current Status
+- Member 2 dbt build and BigQuery KPI output: verified.
+- Power BI versus BigQuery comparison: pending direct dashboard verification.
+- Clipped chart label: pending visual verification.
+- Process-mining integration: pending Member 3 validation.
+
+Note: CareFlow uses synthetic patient event data. Event intervals should not automatically be interpreted as actual hospital waiting times.
