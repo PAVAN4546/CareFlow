@@ -86,3 +86,15 @@ These metrics are calculated from simulated data. The recorded journey interval 
 - Review the locally modified Power BI file before deciding whether to keep it.
 - Run the available integration tests and coordinate final end-to-end validation.
 - Reserve dashboard layout polish for the final three project days.
+
+### BigQuery and Process-Mining Cross-Validation
+
+- Independently calculated activity transitions from `int_patient_journeys`.
+- Confirmed Registration > Triage: 1,000 occurrences.
+- Confirmed Treatment > Discharge: 1,000 occurrences.
+- Confirmed Triage > Doctor Consultation: 1,000 occurrences.
+- Confirmed Doctor Consultation > Treatment: 660 occurrences.
+- Confirmed Doctor Consultation > Lab Test: 367 occurrences.
+- Confirmed 6 distinct process variants.
+- Confirmed the most common complete sequence occurs in 415 cases.
+- Comparison uses the project's simulated event data and the same event-ordering rules.
