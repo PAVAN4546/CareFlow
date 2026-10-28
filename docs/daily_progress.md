@@ -98,3 +98,13 @@ These metrics are calculated from simulated data. The recorded journey interval 
 - Confirmed 6 distinct process variants.
 - Confirmed the most common complete sequence occurs in 415 cases.
 - Comparison uses the project's simulated event data and the same event-ordering rules.
+### Final KPI Count Verification — October 28, 2026
+
+- Independently verified total events in BigQuery: 5,952.
+- Independently verified unique patient cases: 1,000.
+- Independently verified distinct activities: 8.
+- Independently verified Re-Triage events: 245.
+- Independently verified patients with Re-Triage: 245.
+- Verified Re-Triage rate: 24.50%.
+- Confirmed the process-variant and transition comparisons match the Python results.
+- All comparisons use the simulated CareFlow event dataset.
