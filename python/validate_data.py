@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 import pandas as pd
 
@@ -65,9 +65,7 @@ def validate_data(csv_path: str | Path) -> list[str]:
         blank_values = values.str.strip().eq("").fillna(False)
 
         if blank_values.any():
-            errors.append(
-                f"{column} contains missing or blank values."
-            )
+            errors.append(f"{column} contains missing or blank values.")
 
     # Event IDs must be unique.
     if df["Event_ID"].duplicated().any():
@@ -82,16 +80,12 @@ def validate_data(csv_path: str | Path) -> list[str]:
         # Check chronological order within each patient case.
         timestamp_data = df.assign(_timestamp=timestamps)
 
-        out_of_order = timestamp_data.groupby(
-            "Case_ID", sort=False
-        )["_timestamp"].apply(
-            lambda values: not values.is_monotonic_increasing
-        )
+        out_of_order = timestamp_data.groupby("Case_ID", sort=False)[
+            "_timestamp"
+        ].apply(lambda values: not values.is_monotonic_increasing)
 
         if out_of_order.any():
-            errors.append(
-                "Timestamps must be chronological within each patient case."
-            )
+            errors.append("Timestamps must be chronological within each patient case.")
 
     # Activity names must belong to the allowed activity list.
     invalid_activities = ~df["Activity_Name"].isin(ALLOWED_ACTIVITIES)
@@ -100,22 +94,16 @@ def validate_data(csv_path: str | Path) -> list[str]:
         errors.append("Activity_Name contains unknown activity values.")
 
     # Doctor IDs are required for specific activities.
-    doctor_required = df["Activity_Name"].isin(
-        DOCTOR_REQUIRED_ACTIVITIES
-    )
+    doctor_required = df["Activity_Name"].isin(DOCTOR_REQUIRED_ACTIVITIES)
 
     doctor_ids = df.loc[doctor_required, "Doctor_ID"].astype("string")
     missing_doctor_ids = doctor_ids.str.strip().eq("").fillna(False)
 
     if missing_doctor_ids.any():
-        errors.append(
-            "Doctor-required activities have missing Doctor_ID values."
-        )
+        errors.append("Doctor-required activities have missing Doctor_ID values.")
 
     # Paperwork status must be valid.
-    invalid_paperwork = ~df["Paperwork_Status"].isin(
-        ["Pending", "Complete"]
-    )
+    invalid_paperwork = ~df["Paperwork_Status"].isin(["Pending", "Complete"])
 
     if invalid_paperwork.any():
         errors.append("Paperwork_Status must be Pending or Complete.")

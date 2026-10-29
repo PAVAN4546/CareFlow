@@ -1,7 +1,6 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 import pandas as pd
-
 
 CSV_PATH = Path("data/raw/patient_events.csv")
 
@@ -44,9 +43,7 @@ def main():
     print(df["Activity_Name"].value_counts().to_string())
 
     # Display missing values in available required columns
-    available_columns = [
-        column for column in required_columns if column in df.columns
-    ]
+    available_columns = [column for column in required_columns if column in df.columns]
 
     print("\nMissing values by column:")
     print(df[available_columns].isna().sum().to_string())
@@ -55,25 +52,17 @@ def main():
     if {"Activity_Name", "Doctor_ID"}.issubset(df.columns):
         doctor_id = df["Doctor_ID"].astype("string").str.strip()
 
-        missing_doctor_id = (
-            df["Doctor_ID"].isna()
-            | doctor_id.eq("").fillna(False)
-        )
+        missing_doctor_id = df["Doctor_ID"].isna() | doctor_id.eq("").fillna(False)
 
         is_consultation = df["Activity_Name"].eq("Doctor Consultation")
 
-        missing_consultation_ids = int(
-            (missing_doctor_id & is_consultation).sum()
-        )
+        missing_consultation_ids = int((missing_doctor_id & is_consultation).sum())
 
-        missing_other_activity_ids = int(
-            (missing_doctor_id & ~is_consultation).sum()
-        )
+        missing_other_activity_ids = int((missing_doctor_id & ~is_consultation).sum())
 
         print("\nDoctor ID quality checks:")
         print(
-            "Missing Doctor_ID during Doctor Consultation: "
-            f"{missing_consultation_ids}"
+            f"Missing Doctor_ID during Doctor Consultation: {missing_consultation_ids}"
         )
         print(
             "Missing Doctor_ID during other activities "
@@ -84,4 +73,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

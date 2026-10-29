@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 
 import pytest
 
@@ -35,9 +35,7 @@ def test_insights_calculate_case_and_event_counts(sample_event_file, tmp_path):
     assert output.exists()
 
 
-def test_retriage_metrics_count_events_and_distinct_cases(
-    sample_event_file, tmp_path
-):
+def test_retriage_metrics_count_events_and_distinct_cases(sample_event_file, tmp_path):
     metrics = analyze_process_insights(
         sample_event_file, tmp_path / "process_insights.csv"
     )
