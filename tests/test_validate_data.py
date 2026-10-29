@@ -51,7 +51,6 @@ def test_invalid_paperwork_status_is_detected(tmp_path):
 
 
 def test_out_of_order_timestamps_are_detected(tmp_path):
-    import pandas as pd
 
     df = pd.DataFrame({
         "Event_ID": ["EVT_001", "EVT_002"],

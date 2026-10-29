@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 COLUMNS = [
     "Event_ID",
     "Case_ID",

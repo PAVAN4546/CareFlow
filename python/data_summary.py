@@ -2,7 +2,6 @@
 
 import pandas as pd
 
-
 CSV_PATH = Path("data/raw/patient_events.csv")
 
 

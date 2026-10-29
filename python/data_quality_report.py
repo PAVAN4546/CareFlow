@@ -2,7 +2,6 @@
 
 import pandas as pd
 
-
 REQUIRED_COLUMNS = [
     "Event_ID",
     "Case_ID",
