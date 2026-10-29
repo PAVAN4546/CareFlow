@@ -1,4 +1,3 @@
-﻿
 import csv
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -16,22 +15,14 @@ def main(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     if not input_file.exists() or input_file.stat().st_size == 0:
-        raise FileNotFoundError(
-            f"Dataset missing or empty: {input_file}"
-        )
+        raise FileNotFoundError(f"Dataset missing or empty: {input_file}")
 
-    with input_file.open(
-        "r", newline="", encoding="utf-8-sig"
-    ) as file:
+    with input_file.open("r", newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
         required = {"Event_ID", "Case_ID", "Activity_Name", "Timestamp"}
 
-        if not reader.fieldnames or not required.issubset(
-            reader.fieldnames
-        ):
-            raise ValueError(
-                f"Dataset must contain these columns: {sorted(required)}"
-            )
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError(f"Dataset must contain these columns: {sorted(required)}")
 
         events = list(reader)
 
@@ -42,20 +33,15 @@ def main(
     for event in events:
         event["Event_ID"] = (event.get("Event_ID") or "").strip()
         event["Case_ID"] = (event.get("Case_ID") or "").strip()
-        event["Activity_Name"] = (
-            event.get("Activity_Name") or ""
-        ).strip()
-        event["Timestamp"] = (
-            event.get("Timestamp") or ""
-        ).strip()
+        event["Activity_Name"] = (event.get("Activity_Name") or "").strip()
+        event["Timestamp"] = (event.get("Timestamp") or "").strip()
 
         if not event["Case_ID"] or not event["Activity_Name"]:
-            raise ValueError(
-                "Every event must have a Case_ID and Activity_Name."
-            )
+            raise ValueError("Every event must have a Case_ID and Activity_Name.")
 
+        # Preserve support for UTC timestamps ending in Z.
         event["_datetime"] = datetime.fromisoformat(
-            event["Timestamp"].replace("Z", "+00:00")
+            event["Timestamp"].replace("Z", "+00:00")  # noqa: FURB162
         )
 
     # Sort chronologically within each patient case.
@@ -97,13 +83,15 @@ def main(
                         event["_datetime"] - previous["_datetime"]
                     ).total_seconds() / 60
 
-                    retriage_rows.append({
-                        "Event_ID": event["Event_ID"],
-                        "Case_ID": case_id,
-                        "Timestamp": event["Timestamp"],
-                        "previous_activity": previous["Activity_Name"],
-                        "minutes_since_previous_event": minutes,
-                    })
+                    retriage_rows.append(
+                        {
+                            "Event_ID": event["Event_ID"],
+                            "Case_ID": case_id,
+                            "Timestamp": event["Timestamp"],
+                            "previous_activity": previous["Activity_Name"],
+                            "minutes_since_previous_event": minutes,
+                        }
+                    )
 
     # 1. Activity counts.
     write_csv(
@@ -124,20 +112,19 @@ def main(
     variants = Counter()
 
     for case_id, case_events in journeys.items():
-        activities = [
-            event["Activity_Name"] for event in case_events
-        ]
+        activities = [event["Activity_Name"] for event in case_events]
         elapsed = (
-            case_events[-1]["_datetime"]
-            - case_events[0]["_datetime"]
+            case_events[-1]["_datetime"] - case_events[0]["_datetime"]
         ).total_seconds() / 60
 
-        journey_rows.append({
-            "Case_ID": case_id,
-            "event_count": len(case_events),
-            "activities": " > ".join(activities),
-            "elapsed_minutes": elapsed,
-        })
+        journey_rows.append(
+            {
+                "Case_ID": case_id,
+                "event_count": len(case_events),
+                "activities": " > ".join(activities),
+                "elapsed_minutes": elapsed,
+            }
+        )
 
         variants[" -> ".join(activities)] += 1
 
@@ -196,7 +183,7 @@ def main(
     print(f"Patients analyzed: {len(journeys)}")
     print(f"Events analyzed: {len(events)}")
     print(f"Distinct process variants: {len(variants)}")
-    print(f"Patients with re-triage: {len(set(row['Case_ID'] for row in retriage_rows))}")
+    print(f"Patients with re-triage: {len({row['Case_ID'] for row in retriage_rows})}")
     print(f"Outputs saved to: {output_dir.resolve()}")
 
     return {

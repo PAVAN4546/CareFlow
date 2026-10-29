@@ -1,14 +1,18 @@
-﻿import csv
+import csv
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 
 
 def parse_timestamp(value):
     """Parse timestamps consistently, including UTC-aware timestamps."""
-    parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    # Preserve support for UTC timestamps ending in Z.
+    parsed = datetime.fromisoformat(
+        value.strip().replace("Z", "+00:00")  # noqa: FURB162
+    )
     if parsed.tzinfo is not None:
-        parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
+        parsed = parsed.astimezone(UTC).replace(tzinfo=None)
     return parsed
 
 
@@ -28,9 +32,7 @@ def analyze_process_insights(
     with input_file.open("r", newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError(
-                f"Dataset must contain these columns: {sorted(required)}"
-            )
+            raise ValueError(f"Dataset must contain these columns: {sorted(required)}")
         events = list(reader)
 
     if not events:
@@ -52,10 +54,12 @@ def analyze_process_insights(
                 "Every event must have Case_ID, Activity_Name, and Timestamp."
             )
 
-        journeys[case_id].append({
-            "activity": activity,
-            "timestamp": parse_timestamp(timestamp),
-        })
+        journeys[case_id].append(
+            {
+                "activity": activity,
+                "timestamp": parse_timestamp(timestamp),
+            }
+        )
         activity_counts[activity] += 1
 
         if activity.casefold() == "re-triage":
@@ -70,7 +74,7 @@ def analyze_process_insights(
         activities = [event["activity"] for event in case_events]
         variant_counts[" > ".join(activities)] += 1
 
-        for previous, current in zip(case_events, case_events[1:]):
+        for previous, current in pairwise(case_events):
             transitions[(previous["activity"], current["activity"])] += 1
 
         duration = (
@@ -84,39 +88,63 @@ def analyze_process_insights(
     top_variant = variant_counts.most_common(1)
 
     metrics = [
-        ("total_events", total_events,
-         "Number of event rows in the input dataset."),
-        ("unique_patient_cases", total_cases,
-         "Number of distinct Case_ID values."),
-        ("distinct_activities", len(activity_counts),
-         "Number of distinct activity names."),
-        ("retriage_events", retriage_events,
-         "Number of event rows named Re-Triage."),
-        ("patients_with_retriage", len(retriage_cases),
-         "Distinct cases containing at least one Re-Triage event."),
-        ("patients_with_retriage_pct",
-         round(len(retriage_cases) / total_cases * 100, 2),
-         "Cases with Re-Triage divided by all cases, multiplied by 100."),
-        ("average_events_per_case", round(total_events / total_cases, 2),
-         "Total event rows divided by distinct cases."),
-        ("distinct_process_variants", len(variant_counts),
-         "Number of distinct ordered activity sequences."),
-        ("most_common_transition",
-         f"{top_transition[0][0][0]} > {top_transition[0][0][1]}"
-         if top_transition else "None",
-         "Most frequent consecutive activity pair across cases."),
-        ("most_common_transition_count",
-         top_transition[0][1] if top_transition else 0,
-         "Count of the most frequent consecutive activity pair."),
-        ("most_common_variant",
-         top_variant[0][0] if top_variant else "None",
-         "Most frequent complete activity sequence."),
-        ("most_common_variant_patient_count",
-         top_variant[0][1] if top_variant else 0,
-         "Number of cases following the most frequent complete sequence."),
-        ("average_recorded_journey_minutes",
-         round(sum(durations) / len(durations), 2),
-         "Mean first-to-last recorded event interval per case, in minutes."),
+        ("total_events", total_events, "Number of event rows in the input dataset."),
+        ("unique_patient_cases", total_cases, "Number of distinct Case_ID values."),
+        (
+            "distinct_activities",
+            len(activity_counts),
+            "Number of distinct activity names.",
+        ),
+        ("retriage_events", retriage_events, "Number of event rows named Re-Triage."),
+        (
+            "patients_with_retriage",
+            len(retriage_cases),
+            "Distinct cases containing at least one Re-Triage event.",
+        ),
+        (
+            "patients_with_retriage_pct",
+            round(len(retriage_cases) / total_cases * 100, 2),
+            "Cases with Re-Triage divided by all cases, multiplied by 100.",
+        ),
+        (
+            "average_events_per_case",
+            round(total_events / total_cases, 2),
+            "Total event rows divided by distinct cases.",
+        ),
+        (
+            "distinct_process_variants",
+            len(variant_counts),
+            "Number of distinct ordered activity sequences.",
+        ),
+        (
+            "most_common_transition",
+            (
+                f"{top_transition[0][0][0]} > {top_transition[0][0][1]}"
+                if top_transition
+                else "None"
+            ),
+            "Most frequent consecutive activity pair across cases.",
+        ),
+        (
+            "most_common_transition_count",
+            top_transition[0][1] if top_transition else 0,
+            "Count of the most frequent consecutive activity pair.",
+        ),
+        (
+            "most_common_variant",
+            top_variant[0][0] if top_variant else "None",
+            "Most frequent complete activity sequence.",
+        ),
+        (
+            "most_common_variant_patient_count",
+            top_variant[0][1] if top_variant else 0,
+            "Number of cases following the most frequent complete sequence.",
+        ),
+        (
+            "average_recorded_journey_minutes",
+            round(sum(durations) / len(durations), 2),
+            "Mean first-to-last recorded event interval per case, in minutes.",
+        ),
     ]
 
     output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -130,7 +158,7 @@ def analyze_process_insights(
     print(f"Cases with re-triage: {len(retriage_cases)}")
     print(f"Insights saved to: {output_file.resolve()}")
 
-    return dict((name, value) for name, value, _ in metrics)
+    return {name: value for name, value, _ in metrics}
 
 
 def main():
