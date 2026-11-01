@@ -79,3 +79,27 @@ def test_blank_case_id_is_detected(tmp_path):
     errors = validate_data(save_csv(df, tmp_path))
 
     assert any("Case_ID" in error for error in errors)
+def test_invalid_timestamp_is_detected(tmp_path):
+    df = generate_patient_data(patients=5, seed=42)
+    df.loc[0, "Timestamp"] = "invalid-date"
+
+    errors = validate_data(save_csv(df, tmp_path))
+
+    assert any("invalid" in error.lower() for error in errors)
+
+
+def test_blank_doctor_id_for_required_activity_is_detected(tmp_path):
+    df = generate_patient_data(patients=5, seed=42)
+
+    index = df.index[
+        df["Activity_Name"] == "Doctor Consultation"
+    ][0]
+
+    df.loc[index, "Doctor_ID"] = "   "
+
+    errors = validate_data(save_csv(df, tmp_path))
+
+    assert any(
+        "Doctor-required activities" in error
+        for error in errors
+    )

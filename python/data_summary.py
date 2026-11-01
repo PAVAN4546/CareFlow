@@ -6,13 +6,13 @@ CSV_PATH = Path("data/raw/patient_events.csv")
 
 
 def main():
-    # Check whether the dataset exists
+    """Display a summary of CareFlow patient event data."""
+
     if not CSV_PATH.exists():
         raise FileNotFoundError(
             f"Dataset not found: {CSV_PATH}. Run the data generator first."
         )
 
-    # Load the dataset
     df = pd.read_csv(CSV_PATH, keep_default_na=False)
 
     required_columns = [
@@ -40,12 +40,10 @@ def main():
 
     print(f"Missing required columns: {missing_columns}")
 
-    # Display events by activity
     if "Activity_Name" in df.columns:
         print("\nEvents by activity:")
         print(df["Activity_Name"].value_counts(dropna=False).to_string())
 
-    # Display missing and blank values in available columns
     available_columns = [
         column for column in required_columns if column in df.columns
     ]
@@ -62,7 +60,6 @@ def main():
         print("\nMissing or blank values by column:")
         print(pd.Series(missing_counts).to_string())
 
-    # Report Doctor_ID completeness for each activity
     if {"Activity_Name", "Doctor_ID"}.issubset(df.columns):
         doctor_id = df["Doctor_ID"].astype("string").str.strip()
 
