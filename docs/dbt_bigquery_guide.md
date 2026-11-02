@@ -1,8 +1,8 @@
-\# CareFlow – BigQuery and dbt Implementation Guide
+﻿# CareFlow - BigQuery and dbt Implementation Guide
 
 
 
-\## 1. Overview
+## 1. Overview
 
 
 
@@ -14,23 +14,23 @@ It prepares reliable patient journey, re-triage, activity summary, KPI and daily
 
 
 
-\## 2. Technology Stack
+## 2. Technology Stack
 
 
 
-\- Google BigQuery – Cloud data warehouse
+\- Google BigQuery - Cloud data warehouse
 
-\- dbt Core – Data transformation and testing
+\- dbt Core - Data transformation and testing
 
-\- SQL – Data modelling
+\- SQL - Data modelling
 
-\- Python – Synthetic data generation
+\- Python - Synthetic data generation
 
-\- Git and GitHub – Version control
+\- Git and GitHub - Version control
 
 
 
-\## 3. Source Dataset
+## 3. Source Dataset
 
 
 
@@ -60,11 +60,11 @@ The dataset contains 1,000 patient cases and 5,952 events.
 
 
 
-\## 4. dbt Architecture
+## 4. dbt Architecture
 
 
 
-\### Staging Layer
+### Staging Layer
 
 
 
@@ -84,7 +84,7 @@ The dataset contains 1,000 patient cases and 5,952 events.
 
 
 
-\### Intermediate Layer
+### Intermediate Layer
 
 
 
@@ -112,7 +112,7 @@ The dataset contains 1,000 patient cases and 5,952 events.
 
 
 
-\### Mart Layer
+### Mart Layer
 
 
 
@@ -176,7 +176,7 @@ Provides daily:
 
 
 
-\## 5. Verified KPI Results
+## 5. Verified KPI Results
 
 
 
@@ -202,7 +202,7 @@ Provides daily:
 
 
 
-\## 6. Data Quality and Testing
+## 6. Data Quality and Testing
 
 
 
@@ -234,7 +234,7 @@ Latest successful build:
 
 
 
-\## 7. Commands to Run the Project
+## 7. Commands to Run the Project
 
 
 
@@ -260,7 +260,7 @@ dbt ls --resource-type model
 
 
 
-\## 8. BigQuery Output Tables
+## 8. BigQuery Output Tables
 
 
 
@@ -286,7 +286,7 @@ Dataset: `careflow\_analytics`
 
 
 
-\## 9. Power BI Integration
+## 9. Power BI Integration
 
 
 
@@ -294,19 +294,19 @@ Power BI can connect to the following BigQuery mart tables:
 
 
 
-1\. `mart\_careflow\_kpis` – Executive KPI overview.
+1\. `mart\_careflow\_kpis` - Executive KPI overview.
 
-2\. `mart\_activity\_summary` – Activity analysis.
+2\. `mart\_activity\_summary` - Activity analysis.
 
-3\. `mart\_daily\_activity\_trend` – Daily activity trends.
+3\. `mart\_daily\_activity\_trend` - Daily activity trends.
 
-4\. `int\_patient\_journeys` – Patient journey analysis.
+4\. `int\_patient\_journeys` - Patient journey analysis.
 
-5\. `int\_retriage\_analysis` – Re-triage analysis.
+5\. `int\_retriage\_analysis` - Re-triage analysis.
 
 
 
-\## 10. Conclusion
+## 10. Conclusion
 
 
 
@@ -315,4 +315,5 @@ The CareFlow dbt pipeline successfully transforms raw synthetic patient events i
 
 
 The resulting models support patient journey analysis, operational KPI reporting, re-triage analysis and Power BI dashboard integration.
+
 
