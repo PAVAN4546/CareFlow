@@ -1,4 +1,4 @@
-version: 2
+﻿version: 2
 
 models:
   - name: stg_patient_events
@@ -20,6 +20,3 @@ models:
       - name: event_timestamp
         data_tests:
           - not_null
-
-      - name: event_sequence
-        # No test here: this column belongs to the intermediate model.
