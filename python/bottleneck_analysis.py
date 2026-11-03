@@ -35,10 +35,12 @@ def analyze_bottlenecks():
         raise ValueError("Required columns contain missing values.")
 
     df["Timestamp"] = pd.to_datetime(
-        df["Timestamp"],
-        errors="coerce",
-        utc=True,
+    df["Timestamp"],
+    format="mixed",
+    errors="coerce",
+    utc=True,
     )
+   
 
     if df["Timestamp"].isnull().any():
         raise ValueError("Invalid timestamps found in event log.")
