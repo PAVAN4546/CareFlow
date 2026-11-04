@@ -1,81 +1,52 @@
-CareFlow – Power BI Dashboard & Integration
+# CareFlow â€” Clinical Pathway Process Mining
 
-1. Project Overview
+CareFlow is a healthcare operations analytics project that uses **synthetic Emergency Department (ED) patient event data** to explore patient journeys, activity patterns, process transitions, and potential operational bottlenecks.
 
-CareFlow: Clinical Pathway Process Mining is a healthcare analytics project designed to analyze Emergency Department (ED) patient journeys, identify operational bottlenecks, and understand patient movement through different clinical activities.
+The project combines Python, SQL/dbt, BigQuery, PM4Py, Excel, and Power BI to transform event logs into analytical outputs and interactive dashboards.
 
-Member 4 is responsible for developing interactive Power BI dashboards, integrating processed datasets, visualizing healthcare KPIs, and presenting actionable insights.
+> **Data limitation:** CareFlow uses simulated data for educational and demonstration purposes. Its findings do not represent actual hospital performance or clinical outcomes. Time differences between recorded activities are elapsed event-to-event intervals, not verified hospital waiting times.
 
-2. Member 4 Responsibilities
+---
 
-- Power BI dashboard development and design.
-- Integration of processed healthcare datasets.
-- Development and visualization of healthcare KPIs.
-- Patient journey and activity analysis.
-- Emergency Department bottleneck visualization.
-- Dashboard validation and testing.
-- Final dashboard presentation and documentation.
+## 1. Project Objectives
 
-3. Technologies Used
+- Analyze synthetic patient activity records.
+- Understand patient journey sequences.
+- Identify frequently occurring process transitions.
+- Examine Re-Triage activity patterns.
+- Calculate elapsed time between consecutive recorded activities.
+- Discover process patterns using PM4Py.
+- Present analytical results through Power BI dashboards.
 
-Technology| Purpose
-Microsoft Power BI| Interactive dashboard development
-Python| Data processing and export
-Pandas| Data transformation
-CSV| Data exchange between modules
-SQL / BigQuery| Data querying and integration
-DAX| KPI calculations and analytics
-Git & GitHub| Version control and collaboration
+## 2. Technology Stack
 
-4. Dashboard Structure
+| Technology | Purpose |
+|---|---|
+| Python | Data processing and analysis |
+| Pandas | Data transformation and aggregation |
+| SQL | Analytical queries |
+| Google BigQuery | Cloud data warehouse |
+| dbt | Data transformation and testing |
+| PM4Py | Process discovery and process mining |
+| Power BI | Interactive dashboards |
+| DAX | Dashboard measures |
+| Excel | Data inspection and supporting analysis |
+| Git and GitHub | Version control and team collaboration |
 
-The CareFlow Power BI dashboard is organized into four analytical pages.
+## 3. Dataset Overview
 
-Page 1 – Executive Overview
+The project uses a synthetic patient event log.
 
-Provides a high-level overview of Emergency Department operations.
+| Metric | Dataset value |
+|---|---:|
+| Patient cases | 1,000 |
+| Event records | 5,952 |
+| Unique event IDs | 5,952 |
+| Activity categories | 8 |
+| Re-Triage events | 245 |
+| Patients with Re-Triage | 245 |
 
-Key metrics:
-
-- Total Patient Cases
-- Total Events
-- Average Patient Journey Duration
-- Re-Triage Cases
-- Re-Triage Rate
-- Daily Patient Activity
-
-Visualizations:
-
-- KPI cards
-- Daily activity trend
-- Activity distribution
-- Patient statistics
-
-Page 2 – Patient Activity Analysis
-
-Analyzes the distribution and frequency of hospital activities.
-
-Key analysis:
-
-- Registration activity
-- Triage activity
-- Doctor consultations
-- Laboratory investigations
-- X-Ray investigations
-- Treatment and discharge activities
-
-Visualizations:
-
-- Activity distribution charts
-- Department workload analysis
-- Activity comparison charts
-- Paperwork status analysis
-
-Page 3 – Patient Journey & Process Analysis
-
-Visualizes how patients move through the Emergency Department.
-
-Main activities:
+### Activity categories
 
 1. Registration
 2. Triage
@@ -86,160 +57,289 @@ Main activities:
 7. Treatment
 8. Discharge
 
-Key objectives:
+### Main dataset columns
 
-- Understand patient pathways.
-- Analyze activity sequences.
-- Identify repeated activities.
-- Visualize patient movement.
-- Support process-mining analysis.
+| Column | Description |
+|---|---|
+| `Event_ID` | Unique event identifier |
+| `Case_ID` | Patient case identifier |
+| `Activity_Name` | Recorded patient activity |
+| `Timestamp` | Date and time of the event |
+| `Department` | Department associated with the event |
+| `Doctor_ID` | Doctor identifier, where applicable |
+| `Paperwork_Status` | Recorded paperwork status |
 
-Page 4 – Re-Triage & Bottleneck Analysis
+The source dataset is expected at:
 
-Focuses on identifying operational inefficiencies.
+`data/raw/patient_events.csv`
 
-Key analysis:
+The raw CSV is excluded from Git by the repository's `.gitignore`. Obtain or generate the approved synthetic dataset before running the analysis modules.
 
-- Re-Triage patient cases.
-- Re-Triage percentage.
-- Patient journey duration.
-- Activity-level workload.
-- Pending paperwork.
-- Potential operational bottlenecks.
+## 4. Power BI Dashboard
 
-5. Dataset Information
+The current Power BI report is:
 
-The project uses a synthetic healthcare patient event dataset.
+`powerbi/CareFlow_Dashboard.pbix`
 
-Metric| Value
-Total Patient Cases| 1,000
-Total Events| 5,952
-Unique Event IDs| 5,952
-Re-Triage Cases| 245
-Activity Types| 8
-Daily Trend Records| 246
+It contains four report pages.
 
-Activity Distribution
+### Page 1 â€” Executive Overview
 
-Activity| Event Count
-Registration| 1,000
-Triage| 1,000
-Doctor Consultation| 1,245
-Lab Test| 367
-Re-Triage| 245
-X-Ray| 95
-Treatment| 1,000
-Discharge| 1,000
+Provides a high-level summary of the synthetic patient event dataset.
 
-6. Python Data Export Module
+Key indicators include:
+- Total patient cases
+- Total events
+- Re-Triage events
+- Re-Triage rate
+- Average patient journey duration
 
-The Power BI export module prepares analytical datasets for dashboard development.
+Visual analysis includes activity distribution and patient activity summaries.
 
-Execution Command
+### Page 2 â€” Patient Journey
 
+Supports case-level exploration of recorded patient activity sequences.
+
+Includes:
+- Patient case selection
+- Patient activity sequence
+- Patient event details
+- Patient Re-Triage status
+
+### Page 3 â€” Bottleneck Analysis
+
+Examines recorded transitions between consecutive activities.
+
+Includes:
+- Recorded transition count
+- Unique transition types
+- Re-Triage transition types
+- Top five transitions ranked by P90 elapsed time
+- Re-Triage transition patterns
+- Transition frequency
+- Average elapsed time between activities
+
+**Interpretation:** These measurements describe elapsed time between recorded events. They must not be presented as confirmed clinical waiting times or proof of operational causality.
+
+### Page 4 â€” Process Discovery
+
+Presents process discovery outputs generated through PM4Py.
+
+Includes:
+- Start activity analysis
+- End activity analysis
+- Process discovery summary
+- Discovered activity transitions
+
+The current dataset identifies Registration as the start activity and Discharge as the end activity.
+
+This page presents process discovery; it does not claim a formally calculated process conformance score.
+
+## 5. Python Modules
+
+The main Python modules are located in `python/`.
+
+| Module | Purpose |
+|---|---|
+| `powerbi_data_export.py` | Creates dashboard-ready patient, activity, and daily trend datasets |
+| `validate_powerbi_exports.py` | Validates the Power BI export datasets against the source |
+| `bottleneck_analysis.py` | Calculates elapsed time and transition statistics |
+| `pm4py_discovery.py` | Performs PM4Py process discovery |
+| `process_insights.py` | Calculates process and Re-Triage insights |
+| `process_mining.py` | Generates process analysis outputs |
+
+## 6. Environment Setup
+
+Use Python 3.11 or a compatible Python version supported by the installed dependencies.
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install project dependencies:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+If using the repository from a fresh clone, first obtain the approved synthetic source dataset and place it at:
+
+`data/raw/patient_events.csv`
+
+## 7. Run the Member 4 Analysis
+
+Run the Power BI data export:
+
+```powershell
 python -m python.powerbi_data_export
+```
 
-Generated Output Files
+Run bottleneck analysis:
 
+```powershell
+python -m python.bottleneck_analysis
+```
+
+Run PM4Py process discovery:
+
+```powershell
+python -m python.pm4py_discovery
+```
+
+Validate Power BI exports after generating the required export files:
+
+```powershell
+python -m python.validate_powerbi_exports
+```
+
+Generated files are stored under `outputs/`, including:
+
+```text
 outputs/
-└── powerbi/
-    ├── patient_journey_summary.csv
-    ├── activity_kpi_summary.csv
-    └── daily_activity_trend.csv
+â”œâ”€â”€ powerbi/
+â”‚   â”œâ”€â”€ patient_journey_summary.csv
+â”‚   â”œâ”€â”€ activity_kpi_summary.csv
+â”‚   â””â”€â”€ daily_activity_trend.csv
+â”‚
+â”œâ”€â”€ bottleneck_analysis/
+â”‚   â”œâ”€â”€ bottleneck_transition_summary.csv
+â”‚   â”œâ”€â”€ retriage_transition_analysis.csv
+â”‚   â””â”€â”€ top_5_bottlenecks.csv
+â”‚
+â””â”€â”€ pm4py/
+    â”œâ”€â”€ pm4py_dfg.csv
+    â”œâ”€â”€ pm4py_start_activities.csv
+    â”œâ”€â”€ pm4py_end_activities.csv
+    â”œâ”€â”€ pm4py_performance_dfg.csv
+    â””â”€â”€ pm4py_process_tree.txt
+```
 
-Export Summary
+Generated outputs are excluded from Git. Re-run the corresponding scripts to recreate them.
 
-- Patient records: 1,000
-- Activity records: 8
-- Daily trend records: 246
+### Optional process visualization
 
-These exported datasets are intended for Power BI integration.
+PM4Py can attempt to generate an SVG process visualization. This requires Graphviz to be installed and its `dot` executable to be available on the system PATH.
 
-7. Dashboard Development Workflow
+The CSV analysis outputs and process tree can still be generated when Graphviz is unavailable.
 
-1. Generate synthetic patient event data.
-2. Process and validate the healthcare dataset.
-3. Generate Power BI analytical CSV exports.
-4. Import datasets into Power BI Desktop.
-5. Configure data types and relationships.
-6. Create DAX measures for healthcare KPIs.
-7. Develop dashboard visualizations.
-8. Implement filters and interactive navigation.
-9. Validate dashboard calculations against source data.
-10. Perform final dashboard testing.
+## 8. Testing
 
-8. Repository Structure
+Install development dependencies using:
 
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+Run the automated tests:
+
+```powershell
+python -m pytest -v
+```
+
+The repository also contains a Power BI export validation module:
+
+```powershell
+python -m python.validate_powerbi_exports
+```
+
+Run this validator only after generating the required source and export CSV files.
+
+## 9. Repository Structure
+
+```text
 CareFlow/
-│
-├── data/
-│   └── raw/
-│       └── patient_events.csv
-│
-├── outputs/
-│   └── powerbi/
-│       ├── patient_journey_summary.csv
-│       ├── activity_kpi_summary.csv
-│       └── daily_activity_trend.csv
-│
-├── python/
-│   └── powerbi_data_export.py
-│
-├── powerbi/
-│   └── CareFlow_Dashboard.pbix
-│
-├── tests/
-│
-├── README.md
-├── requirements.txt
-└── requirements-dev.txt
+â”‚
+â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ raw/
+â”‚   â””â”€â”€ processed/
+â”‚
+â”œâ”€â”€ dbt/
+â”‚   â”œâ”€â”€ models/
+â”‚   â”‚   â”œâ”€â”€ staging/
+â”‚   â”‚   â”œâ”€â”€ intermediate/
+â”‚   â”‚   â””â”€â”€ marts/
+â”‚   â””â”€â”€ tests/
+â”‚
+â”œâ”€â”€ docs/
+â”‚
+â”œâ”€â”€ FlowChart/
+â”‚
+â”œâ”€â”€ outputs/
+â”‚
+â”œâ”€â”€ powerbi/
+â”‚   â”œâ”€â”€ CareFlow_Dashboard.pbix
+â”‚   â”œâ”€â”€ README.md
+â”‚   â”œâ”€â”€ dashboard_progress.md
+â”‚   â”œâ”€â”€ dashboard_specification.md
+â”‚   â””â”€â”€ measures.dax
+â”‚
+â”œâ”€â”€ python/
+â”‚   â”œâ”€â”€ bottleneck_analysis.py
+â”‚   â”œâ”€â”€ pm4py_discovery.py
+â”‚   â”œâ”€â”€ powerbi_data_export.py
+â”‚   â”œâ”€â”€ process_insights.py
+â”‚   â”œâ”€â”€ process_mining.py
+â”‚   â””â”€â”€ validate_powerbi_exports.py
+â”‚
+â”œâ”€â”€ tests/
+â”‚
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ requirements-dev.txt
+â””â”€â”€ README.md
+```
 
-9. Dashboard Testing
+## 10. Team Responsibilities
 
-The following checks are part of final validation:
+CareFlow is developed collaboratively using a shared GitHub repository.
 
-- Verify imported datasets.
-- Check data relationships.
-- Validate KPI calculations.
-- Compare dashboard values with source datasets.
-- Test slicers and filters.
-- Verify charts and visual interactions.
-- Check all four dashboard pages.
-- Confirm dashboard refresh functionality.
+| Member | Responsibility |
+|---|---|
+| Member 1 | Synthetic data generation and data validation |
+| Member 2 | BigQuery and dbt transformations |
+| Member 3 | Process mining and process analysis |
+| Member 4 | Power BI dashboards and integration |
 
-10. Expected Project Outcomes
+Each member works on the assigned branch and contributes changes through Git.
 
-The Power BI dashboard aims to:
+## 11. Data Interpretation and Limitations
 
-- Provide visibility into Emergency Department operations.
-- Understand patient journey patterns.
-- Analyze clinical activity distribution.
-- Identify repeated patient assessments.
-- Highlight potential operational bottlenecks.
-- Support data-driven healthcare decisions.
+- All patient records are synthetic.
+- The results are intended for academic and demonstration purposes.
+- Recorded event intervals are not automatically actual waiting times.
+- Transition frequency does not establish operational causality.
+- Missing optional values must be interpreted according to the activity context.
+- Re-Triage event counts and distinct patients with Re-Triage are different measures.
+- Dashboard KPI values depend on the source dataset and active filters.
+- Formal conformance analysis requires an agreed expected pathway and documented deviation rules.
 
-11. Member Contribution
+## 12. Member 4 Contribution
 
-Team Role: Member 4 – Power BI & Integration
+Member 4 â€” Power BI and Integration:
 
-Primary Contribution:
+- Developed the four-page Power BI dashboard.
+- Created Python-to-Power BI export functionality.
+- Developed bottleneck transition analysis.
+- Integrated PM4Py process discovery outputs.
+- Added Re-Triage transition analysis.
+- Prepared dashboard KPI and process visualizations.
+- Added a Power BI export validation module.
 
-- Power BI dashboard development.
-- Healthcare KPI visualization.
-- Python-to-Power BI data integration.
-- Patient journey dashboard.
-- Re-Triage and bottleneck analysis.
-- Dashboard testing and final presentation.
+## 13. Project Repository
 
-12. Conclusion
+GitHub:
 
-The CareFlow Power BI module transforms synthetic healthcare event data into interactive analytical dashboards. It provides a structured view of patient activities, clinical pathways, and operational performance within the Emergency Department.
+https://github.com/PAVAN4546/CareFlow
 
-The dashboard complements the Python, SQL, BigQuery, and Process Mining components of the CareFlow project.
+Branch for Member 4:
+
+`member4-powerbi`
 
 ---
 
-Project: CareFlow – Clinical Pathway Process Mining
-Module: Power BI & Data Integration
-Team Role: Member 4
-Repository: https://github.com/PAVAN4546/CareFlow
+**Project:** CareFlow â€” Clinical Pathway Process Mining
+**Module:** Power BI and Data Integration
+**Team Role:** Member 4
+**Data:** Synthetic healthcare event data

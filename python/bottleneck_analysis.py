@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 INPUT_FILE = ROOT_DIR / "data" / "raw" / "patient_events.csv"
 OUTPUT_DIR = ROOT_DIR / "outputs" / "bottleneck_analysis"
@@ -19,57 +18,40 @@ def analyze_bottlenecks():
     """Analyze recorded elapsed time between consecutive patient activities."""
 
     if not INPUT_FILE.exists():
-        raise FileNotFoundError(
-            f"Input event log not found: {INPUT_FILE}"
-        )
+        raise FileNotFoundError(f"Input event log not found: {INPUT_FILE}")
 
     df = pd.read_csv(INPUT_FILE)
 
     missing = REQUIRED_COLUMNS - set(df.columns)
     if missing:
-        raise ValueError(
-            f"Missing required columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
 
     if df[list(REQUIRED_COLUMNS)].isnull().any().any():
         raise ValueError("Required columns contain missing values.")
 
     df["Timestamp"] = pd.to_datetime(
-    df["Timestamp"],
-    format="mixed",
-    errors="coerce",
-    utc=True,
+        df["Timestamp"],
+        format="mixed",
+        errors="coerce",
+        utc=True,
     )
-
 
     if df["Timestamp"].isnull().any():
         raise ValueError("Invalid timestamps found in event log.")
 
-    df = df.sort_values(
-        ["Case_ID", "Timestamp", "Event_ID"]
-    ).copy()
+    df = df.sort_values(["Case_ID", "Timestamp", "Event_ID"]).copy()
 
     # Calculate elapsed time from the previous activity per patient.
-    df["Previous_Activity"] = (
-        df.groupby("Case_ID")["Activity_Name"].shift(1)
-    )
+    df["Previous_Activity"] = df.groupby("Case_ID")["Activity_Name"].shift(1)
 
-    df["Previous_Timestamp"] = (
-        df.groupby("Case_ID")["Timestamp"].shift(1)
-    )
+    df["Previous_Timestamp"] = df.groupby("Case_ID")["Timestamp"].shift(1)
 
-    df["Elapsed_Seconds"] = (
-        df["Timestamp"] - df["Previous_Timestamp"]
-    ).dt.total_seconds()
+    df["Elapsed_Seconds"] = (df["Timestamp"] - df["Previous_Timestamp"]).dt.total_seconds()
 
-    transitions = df.dropna(
-        subset=["Previous_Activity", "Elapsed_Seconds"]
-    ).copy()
+    transitions = df.dropna(subset=["Previous_Activity", "Elapsed_Seconds"]).copy()
 
     if (transitions["Elapsed_Seconds"] < 0).any():
-        raise ValueError(
-            "Negative elapsed times found. Check event ordering."
-        )
+        raise ValueError("Negative elapsed times found. Check event ordering.")
 
     transitions = transitions.rename(
         columns={
@@ -79,9 +61,7 @@ def analyze_bottlenecks():
     )
 
     # Aggregate transition performance.
-    grouped = transitions.groupby(
-        ["from_activity", "to_activity"]
-    )["Elapsed_Seconds"]
+    grouped = transitions.groupby(["from_activity", "to_activity"])["Elapsed_Seconds"]
 
     summary = grouped.agg(
         transition_count="count",
@@ -93,9 +73,7 @@ def analyze_bottlenecks():
 
     # Count distinct patient cases separately.
     distinct_cases = (
-        transitions.groupby(
-            ["from_activity", "to_activity"]
-        )["Case_ID"]
+        transitions.groupby(["from_activity", "to_activity"])["Case_ID"]
         .nunique()
         .reset_index(name="case_count")
     )
@@ -107,9 +85,7 @@ def analyze_bottlenecks():
     )
 
     percentile_90 = (
-        transitions.groupby(
-            ["from_activity", "to_activity"]
-        )["Elapsed_Seconds"]
+        transitions.groupby(["from_activity", "to_activity"])["Elapsed_Seconds"]
         .quantile(0.90)
         .reset_index(name="p90_seconds")
     )
@@ -129,9 +105,7 @@ def analyze_bottlenecks():
     ]
 
     for column in time_columns:
-        summary[column.replace("_seconds", "_minutes")] = (
-            summary[column] / 60
-        ).round(2)
+        summary[column.replace("_seconds", "_minutes")] = (summary[column] / 60).round(2)
 
     summary = summary.sort_values(
         "mean_minutes",
@@ -147,8 +121,7 @@ def analyze_bottlenecks():
 
     # Extract transitions involving Re-Triage.
     retriage = summary[
-        summary["from_activity"].eq("Re-Triage")
-        | summary["to_activity"].eq("Re-Triage")
+        summary["from_activity"].eq("Re-Triage") | summary["to_activity"].eq("Re-Triage")
     ].copy()
 
     retriage.to_csv(

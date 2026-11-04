@@ -99,8 +99,7 @@ def test_activity_transitions_are_generated(process_mining_setup):
     transitions = pd.read_csv(process_mining_setup / "activity_transitions.csv")
 
     transition = transitions[
-        (transitions["from_activity"] == "Registration")
-        & (transitions["to_activity"] == "Triage")
+        (transitions["from_activity"] == "Registration") & (transitions["to_activity"] == "Triage")
     ]
 
     assert len(transition) == 1

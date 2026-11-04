@@ -1,7 +1,7 @@
-﻿import pandas as pd
-import pm4py
-
 from pathlib import Path
+
+import pandas as pd
+import pm4py
 
 
 def discover_process(
@@ -30,9 +30,7 @@ def discover_process(
     if df[list(required)].isnull().any().any():
         raise ValueError("Required event-log fields contain missing values.")
 
-    df["Timestamp"] = pd.to_datetime(
-        df["Timestamp"], errors="raise", utc=True
-    )
+    df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="raise", utc=True)
 
     df["Case_ID"] = df["Case_ID"].astype(str).str.strip()
     df["Activity_Name"] = df["Activity_Name"].astype(str).str.strip()
@@ -85,10 +83,7 @@ def discover_process(
     ).to_csv(output_dir / "pm4py_start_activities.csv", index=False)
 
     pd.DataFrame(
-        [
-            {"activity": activity, "case_count": count}
-            for activity, count in end_activities.items()
-        ],
+        [{"activity": activity, "case_count": count} for activity, count in end_activities.items()],
         columns=["activity", "case_count"],
     ).to_csv(output_dir / "pm4py_end_activities.csv", index=False)
 
@@ -108,9 +103,7 @@ def discover_process(
             if isinstance(values, dict)
             else round(float(values), 2),
         }
-        for (source, destination), values in sorted(
-            performance_dfg.items()
-        )
+        for (source, destination), values in sorted(performance_dfg.items())
     ]
 
     pd.DataFrame(
@@ -122,12 +115,10 @@ def discover_process(
     process_tree = pm4py.discover_process_tree_inductive(event_log)
 
     # Save the discovered process tree representation
-    with (output_dir / "pm4py_process_tree.txt").open(
-        "w", encoding="utf-8"
-    ) as file:
+    with (output_dir / "pm4py_process_tree.txt").open("w", encoding="utf-8") as file:
         file.write(str(process_tree))
 
-   # 4. Save process visualization when Graphviz is available
+    # 4. Save process visualization when Graphviz is available
     visualization_status = "not generated"
     visualization_file = output_dir / "pm4py_process_map.svg"
 

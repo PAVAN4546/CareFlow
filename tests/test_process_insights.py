@@ -36,9 +36,7 @@ def test_insights_calculate_case_and_event_counts(sample_event_file, tmp_path):
 
 
 def test_retriage_metrics_count_events_and_distinct_cases(sample_event_file, tmp_path):
-    metrics = analyze_process_insights(
-        sample_event_file, tmp_path / "process_insights.csv"
-    )
+    metrics = analyze_process_insights(sample_event_file, tmp_path / "process_insights.csv")
 
     assert metrics["retriage_events"] == 1
     assert metrics["patients_with_retriage"] == 1
@@ -46,9 +44,7 @@ def test_retriage_metrics_count_events_and_distinct_cases(sample_event_file, tmp
 
 
 def test_transition_and_variant_metrics(sample_event_file, tmp_path):
-    metrics = analyze_process_insights(
-        sample_event_file, tmp_path / "process_insights.csv"
-    )
+    metrics = analyze_process_insights(sample_event_file, tmp_path / "process_insights.csv")
 
     assert metrics["most_common_transition"] == "Registration > Triage"
     assert metrics["most_common_transition_count"] == 1

@@ -1,4 +1,3 @@
-
 """
 CareFlow - Power BI Export Quality Validator
 Member 4: Power BI and Project Integration
@@ -6,10 +5,10 @@ Member 4: Power BI and Project Integration
 Validates exported dashboard datasets against source events.
 """
 
-from pathlib import Path
 import sys
-import pandas as pd
+from pathlib import Path
 
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +23,6 @@ FILES = {
 
 
 class PowerBIValidator:
-
     def __init__(self):
         self.passed = 0
         self.failed = 0
@@ -41,14 +39,10 @@ class PowerBIValidator:
 
         for name, path in FILES.items():
             if not path.exists():
-                raise FileNotFoundError(
-                    f"Missing {name} export: {path}"
-                )
+                raise FileNotFoundError(f"Missing {name} export: {path}")
 
         if not SOURCE.exists():
-            raise FileNotFoundError(
-                f"Source dataset missing: {SOURCE}"
-            )
+            raise FileNotFoundError(f"Source dataset missing: {SOURCE}")
 
         source = pd.read_csv(SOURCE)
         patients = pd.read_csv(FILES["patients"])
@@ -67,20 +61,11 @@ class PowerBIValidator:
             "Department",
         }
 
-        self.check(
-            required.issubset(source.columns),
-            "Source contains all required columns"
-        )
+        self.check(required.issubset(source.columns), "Source contains all required columns")
 
-        self.check(
-            not source.empty,
-            "Source dataset is not empty"
-        )
+        self.check(not source.empty, "Source dataset is not empty")
 
-        self.check(
-            source["Event_ID"].is_unique,
-            "Source event IDs are unique"
-        )
+        self.check(source["Event_ID"].is_unique, "Source event IDs are unique")
 
     def validate_patients(self, source, patients):
 
@@ -94,45 +79,33 @@ class PowerBIValidator:
             "consultation_count",
         ]
 
-        self.check(
-            set(required).issubset(patients.columns),
-            "Patient export has required columns"
-        )
+        self.check(set(required).issubset(patients.columns), "Patient export has required columns")
 
         if not set(required).issubset(patients.columns):
             return
 
-        self.check(
-            len(patients) == source["Case_ID"].nunique(),
-            "Patient count matches source"
-        )
+        self.check(len(patients) == source["Case_ID"].nunique(), "Patient count matches source")
+
+        self.check(patients["Case_ID"].is_unique, "Patient IDs contain no duplicates")
 
         self.check(
-            patients["Case_ID"].is_unique,
-            "Patient IDs contain no duplicates"
-        )
-
-        self.check(
-            patients[required].notna().all().all(),
-            "Required patient fields contain no nulls"
+            patients[required].notna().all().all(), "Required patient fields contain no nulls"
         )
 
         self.check(
             (patients["journey_duration_min"] >= 0).all(),
-            "Patient journey durations are non-negative"
+            "Patient journey durations are non-negative",
         )
 
         count_fields = required[1:2] + required[3:]
 
         self.check(
-            (patients[count_fields] >= 0).all().all(),
-            "Patient activity counts are non-negative"
+            (patients[count_fields] >= 0).all().all(), "Patient activity counts are non-negative"
         )
 
         self.check(
-            patients["total_events"].sum()
-            == source["Event_ID"].nunique(),
-            "Patient event totals match source"
+            patients["total_events"].sum() == source["Event_ID"].nunique(),
+            "Patient event totals match source",
         )
 
     def validate_activities(self, source, activities):
@@ -145,34 +118,26 @@ class PowerBIValidator:
         ]
 
         self.check(
-            set(required).issubset(activities.columns),
-            "Activity KPI export has required columns"
+            set(required).issubset(activities.columns), "Activity KPI export has required columns"
         )
 
         if not set(required).issubset(activities.columns):
             return
 
+        self.check(activities["Activity_Name"].is_unique, "Activity categories are unique")
+
         self.check(
-            activities["Activity_Name"].is_unique,
-            "Activity categories are unique"
+            activities["total_events"].sum() == source["Event_ID"].nunique(),
+            "Activity event totals match source",
         )
 
         self.check(
-            activities["total_events"].sum()
-            == source["Event_ID"].nunique(),
-            "Activity event totals match source"
+            activities["patient_coverage_pct"].between(0, 100).all(),
+            "Patient coverage percentages are valid",
         )
 
         self.check(
-            activities["patient_coverage_pct"].between(
-                0, 100
-            ).all(),
-            "Patient coverage percentages are valid"
-        )
-
-        self.check(
-            (activities["unique_patients"] > 0).all(),
-            "Activity patient counts are positive"
+            (activities["unique_patients"] > 0).all(), "Activity patient counts are positive"
         )
 
     def validate_daily(self, source, daily):
@@ -184,45 +149,31 @@ class PowerBIValidator:
             "unique_patients",
         ]
 
-        self.check(
-            set(required).issubset(daily.columns),
-            "Daily trend export has required columns"
-        )
+        self.check(set(required).issubset(daily.columns), "Daily trend export has required columns")
 
         if not set(required).issubset(daily.columns):
             return
 
         self.check(
-            daily["total_events"].sum()
-            == source["Event_ID"].nunique(),
-            "Daily event totals match source"
+            daily["total_events"].sum() == source["Event_ID"].nunique(),
+            "Daily event totals match source",
         )
 
         self.check(
-            not daily.duplicated(
-                ["event_date", "Activity_Name"]
-            ).any(),
-            "Daily activity combinations are unique"
+            not daily.duplicated(["event_date", "Activity_Name"]).any(),
+            "Daily activity combinations are unique",
         )
 
-        self.check(
-            daily["event_date"].notna().all(),
-            "Daily trend dates are populated"
-        )
+        self.check(daily["event_date"].notna().all(), "Daily trend dates are populated")
 
-        self.check(
-            (daily["total_events"] > 0).all(),
-            "Daily event counts are positive"
-        )
+        self.check((daily["total_events"] > 0).all(), "Daily event counts are positive")
 
     def run(self):
 
         print("\nCAREFLOW POWER BI VALIDATION")
         print("=" * 48)
 
-        source, patients, activities, daily = (
-            self.load_data()
-        )
+        source, patients, activities, daily = self.load_data()
 
         self.validate_source(source)
         self.validate_patients(source, patients)

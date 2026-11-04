@@ -79,9 +79,7 @@ def main(
                 ] += 1
 
                 if event["Activity_Name"].casefold() == "re-triage":
-                    minutes = (
-                        event["_datetime"] - previous["_datetime"]
-                    ).total_seconds() / 60
+                    minutes = (event["_datetime"] - previous["_datetime"]).total_seconds() / 60
 
                     retriage_rows.append(
                         {
@@ -113,9 +111,7 @@ def main(
 
     for case_id, case_events in journeys.items():
         activities = [event["Activity_Name"] for event in case_events]
-        elapsed = (
-            case_events[-1]["_datetime"] - case_events[0]["_datetime"]
-        ).total_seconds() / 60
+        elapsed = (case_events[-1]["_datetime"] - case_events[0]["_datetime"]).total_seconds() / 60
 
         journey_rows.append(
             {

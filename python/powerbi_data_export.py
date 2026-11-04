@@ -1,4 +1,3 @@
-
 """
 CareFlow - Power BI Data Export Module
 
@@ -15,11 +14,10 @@ Outputs:
     outputs/powerbi/daily_activity_trend.csv
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pandas as pd
-
 
 # --------------------------------------------------
 # 1. PROJECT CONFIGURATION
@@ -48,43 +46,30 @@ REQUIRED_COLUMNS = [
 # 2. LOAD SOURCE DATA
 # --------------------------------------------------
 
+
 def load_event_data():
 
     if not INPUT_FILE.exists():
-        raise FileNotFoundError(
-            f"Input dataset not found: {INPUT_FILE}"
-        )
+        raise FileNotFoundError(f"Input dataset not found: {INPUT_FILE}")
 
     events = pd.read_csv(INPUT_FILE)
 
-    missing_columns = [
-        col for col in REQUIRED_COLUMNS
-        if col not in events.columns
-    ]
+    missing_columns = [col for col in REQUIRED_COLUMNS if col not in events.columns]
 
     if missing_columns:
-        raise ValueError(
-            f"Missing required columns: {missing_columns}"
-        )
+        raise ValueError(f"Missing required columns: {missing_columns}")
 
     if events.empty:
         raise ValueError("The event dataset is empty.")
 
-    events["Timestamp"] = pd.to_datetime(
-        events["Timestamp"],
-        errors="coerce"
-    )
+    events["Timestamp"] = pd.to_datetime(events["Timestamp"], errors="coerce")
 
     if events["Timestamp"].isna().any():
-        raise ValueError(
-            "Invalid or missing timestamps found in dataset."
-        )
+        raise ValueError("Invalid or missing timestamps found in dataset.")
 
     events["Case_ID"] = events["Case_ID"].astype(str)
 
-    events["Activity_Name"] = (
-        events["Activity_Name"].astype(str)
-    )
+    events["Activity_Name"] = events["Activity_Name"].astype(str)
 
     return events
 
@@ -92,6 +77,7 @@ def load_event_data():
 # --------------------------------------------------
 # 3. CREATE PATIENT JOURNEY SUMMARY
 # --------------------------------------------------
+
 
 def create_patient_journey(events):
 
@@ -103,24 +89,10 @@ def create_patient_journey(events):
             total_events=("Event_ID", "nunique"),
             department_count=("Department", "nunique"),
             activity_count=("Activity_Name", "nunique"),
-            retriage_count=(
-                "Activity_Name",
-                lambda x: (x == "Re-Triage").sum()
-            ),
-            lab_test_count=(
-                "Activity_Name",
-                lambda x: (x == "Lab Test").sum()
-            ),
-            xray_count=(
-                "Activity_Name",
-                lambda x: (x == "X-Ray").sum()
-            ),
-            consultation_count=(
-                "Activity_Name",
-                lambda x: (
-                    x == "Doctor Consultation"
-                ).sum()
-            ),
+            retriage_count=("Activity_Name", lambda x: (x == "Re-Triage").sum()),
+            lab_test_count=("Activity_Name", lambda x: (x == "Lab Test").sum()),
+            xray_count=("Activity_Name", lambda x: (x == "X-Ray").sum()),
+            consultation_count=("Activity_Name", lambda x: (x == "Doctor Consultation").sum()),
         )
         .reset_index()
     )
@@ -128,17 +100,13 @@ def create_patient_journey(events):
     # Calculate complete patient journey duration.
 
     patient_summary["journey_duration_min"] = (
-        patient_summary["last_event"]
-        - patient_summary["first_event"]
+        patient_summary["last_event"] - patient_summary["first_event"]
     ).dt.total_seconds() / 60
 
     # Identify important timestamps in each journey.
 
     journey_times = events.pivot_table(
-        index="Case_ID",
-        columns="Activity_Name",
-        values="Timestamp",
-        aggfunc="min"
+        index="Case_ID", columns="Activity_Name", values="Timestamp", aggfunc="min"
     ).reset_index()
 
     important_activities = [
@@ -175,29 +143,22 @@ def create_patient_journey(events):
             ]
         ],
         on="Case_ID",
-        how="left"
+        how="left",
     )
 
     # Calculate time from triage to first consultation.
 
     patient_summary["triage_to_doctor_min"] = (
-        patient_summary["doctor_time"]
-        - patient_summary["triage_time"]
+        patient_summary["doctor_time"] - patient_summary["triage_time"]
     ).dt.total_seconds() / 60
 
     # Create patient-level indicators.
 
-    patient_summary["had_retriage"] = (
-        patient_summary["retriage_count"] > 0
-    )
+    patient_summary["had_retriage"] = patient_summary["retriage_count"] > 0
 
-    patient_summary["had_lab_test"] = (
-        patient_summary["lab_test_count"] > 0
-    )
+    patient_summary["had_lab_test"] = patient_summary["lab_test_count"] > 0
 
-    patient_summary["had_xray"] = (
-        patient_summary["xray_count"] > 0
-    )
+    patient_summary["had_xray"] = patient_summary["xray_count"] > 0
 
     return patient_summary
 
@@ -205,6 +166,7 @@ def create_patient_journey(events):
 # --------------------------------------------------
 # 4. CREATE ACTIVITY KPI SUMMARY
 # --------------------------------------------------
+
 
 def create_activity_summary(events):
 
@@ -221,20 +183,14 @@ def create_activity_summary(events):
     )
 
     activity_summary["patient_coverage_pct"] = (
-        activity_summary["unique_patients"]
-        / total_patients
-        * 100
+        activity_summary["unique_patients"] / total_patients * 100
     )
 
     activity_summary["avg_events_per_patient"] = (
-        activity_summary["total_events"]
-        / activity_summary["unique_patients"]
+        activity_summary["total_events"] / activity_summary["unique_patients"]
     )
 
-    activity_summary = activity_summary.sort_values(
-        by="total_events",
-        ascending=False
-    )
+    activity_summary = activity_summary.sort_values(by="total_events", ascending=False)
 
     return activity_summary
 
@@ -243,18 +199,15 @@ def create_activity_summary(events):
 # 5. CREATE DAILY ACTIVITY TREND
 # --------------------------------------------------
 
+
 def create_daily_trend(events):
 
     events = events.copy()
 
-    events["event_date"] = (
-        events["Timestamp"].dt.date
-    )
+    events["event_date"] = events["Timestamp"].dt.date
 
     daily_summary = (
-        events.groupby(
-            ["event_date", "Activity_Name"]
-        )
+        events.groupby(["event_date", "Activity_Name"])
         .agg(
             total_events=("Event_ID", "nunique"),
             unique_patients=("Case_ID", "nunique"),
@@ -262,9 +215,7 @@ def create_daily_trend(events):
         .reset_index()
     )
 
-    daily_summary = daily_summary.sort_values(
-        by=["event_date", "Activity_Name"]
-    )
+    daily_summary = daily_summary.sort_values(by=["event_date", "Activity_Name"])
 
     return daily_summary
 
@@ -273,47 +224,26 @@ def create_daily_trend(events):
 # 6. EXPORT POWER BI DATASETS
 # --------------------------------------------------
 
-def export_datasets(
-    patient_summary,
-    activity_summary,
-    daily_summary
-):
 
-    OUTPUT_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+def export_datasets(patient_summary, activity_summary, daily_summary):
 
-    patient_summary.to_csv(
-        PATIENT_OUTPUT,
-        index=False
-    )
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    activity_summary.to_csv(
-        ACTIVITY_OUTPUT,
-        index=False
-    )
+    patient_summary.to_csv(PATIENT_OUTPUT, index=False)
 
-    daily_summary.to_csv(
-        DAILY_OUTPUT,
-        index=False
-    )
+    activity_summary.to_csv(ACTIVITY_OUTPUT, index=False)
+
+    daily_summary.to_csv(DAILY_OUTPUT, index=False)
 
     print("\nPOWER BI DATA EXPORT COMPLETED")
 
     print("-" * 45)
 
-    print(
-        f"Patient records: {len(patient_summary)}"
-    )
+    print(f"Patient records: {len(patient_summary)}")
 
-    print(
-        f"Activity records: {len(activity_summary)}"
-    )
+    print(f"Activity records: {len(activity_summary)}")
 
-    print(
-        f"Daily trend records: {len(daily_summary)}"
-    )
+    print(f"Daily trend records: {len(daily_summary)}")
 
     print("\nGenerated files:")
 
@@ -328,42 +258,29 @@ def export_datasets(
 # 7. MAIN EXECUTION
 # --------------------------------------------------
 
+
 def main():
 
     try:
-
         print("CARE FLOW POWER BI DATA EXPORT")
 
         print("=" * 45)
 
         events = load_event_data()
 
-        print(
-            f"Loaded {len(events)} hospital events."
-        )
+        print(f"Loaded {len(events)} hospital events.")
 
-        patient_summary = create_patient_journey(
-            events
-        )
+        patient_summary = create_patient_journey(events)
 
-        activity_summary = create_activity_summary(
-            events
-        )
+        activity_summary = create_activity_summary(events)
 
-        daily_summary = create_daily_trend(
-            events
-        )
+        daily_summary = create_daily_trend(events)
 
-        export_datasets(
-            patient_summary,
-            activity_summary,
-            daily_summary
-        )
+        export_datasets(patient_summary, activity_summary, daily_summary)
 
         print("\nAll Power BI datasets are ready.")
 
     except Exception as error:
-
         print(f"\nERROR: {error}")
 
         sys.exit(1)

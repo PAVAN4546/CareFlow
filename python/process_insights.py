@@ -50,9 +50,7 @@ def analyze_process_insights(
         timestamp = (event.get("Timestamp") or "").strip()
 
         if not case_id or not activity or not timestamp:
-            raise ValueError(
-                "Every event must have Case_ID, Activity_Name, and Timestamp."
-            )
+            raise ValueError("Every event must have Case_ID, Activity_Name, and Timestamp.")
 
         journeys[case_id].append(
             {
@@ -77,9 +75,7 @@ def analyze_process_insights(
         for previous, current in pairwise(case_events):
             transitions[(previous["activity"], current["activity"])] += 1
 
-        duration = (
-            case_events[-1]["timestamp"] - case_events[0]["timestamp"]
-        ).total_seconds() / 60
+        duration = (case_events[-1]["timestamp"] - case_events[0]["timestamp"]).total_seconds() / 60
         durations.append(duration)
 
     total_cases = len(journeys)
