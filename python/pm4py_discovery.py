@@ -83,10 +83,7 @@ def discover_process(
     ).to_csv(output_dir / "pm4py_start_activities.csv", index=False)
 
     pd.DataFrame(
-        [
-            {"activity": activity, "case_count": count}
-            for activity, count in end_activities.items()
-        ],
+        [{"activity": activity, "case_count": count} for activity, count in end_activities.items()],
         columns=["activity", "case_count"],
     ).to_csv(output_dir / "pm4py_end_activities.csv", index=False)
 
@@ -133,7 +130,7 @@ def discover_process(
             str(visualization_file),
         )
         visualization_status = "generated"
-    except (OSError, RuntimeError) as exc:
+    except Exception as exc:
         print(f"DFG visualization unavailable: {exc}")
 
     print("PM4Py PROCESS DISCOVERY COMPLETED")

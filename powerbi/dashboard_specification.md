@@ -1,29 +1,415 @@
-﻿# CareFlow Dashboard Specification
+# \# CareFlow Power BI Dashboard Specification
 
-## Page 1: Executive Overview
-- Total Patients
-- Total Events
-- Re-triage Events
-- Re-triage Rate
-- Events by Activity
+#
 
-## Page 2: Patient Journey
-- Activity sequence by patient case
-- First and last recorded activity
-- Journey duration in minutes
+# \## 1. Project Overview
 
-## Page 3: Bottleneck Analysis
-- Events by department
-- Re-triage frequency
-- Time between consecutive events
+#
 
-## Page 4: Conformance Analysis
-- Patient activity sequences
-- Missing or unexpected activities
-- Re-triage cases
+# \*\*Project:\*\* CareFlow — Clinical Pathway Process Mining
 
-## Data Source
-Synthetic dataset: data/raw/patient_events.csv
+# \*\*Module:\*\* Power BI and Data Integration
 
-## Limitations
-All data is simulated. Time between events is not necessarily equivalent to actual hospital waiting time.
+# \*\*Report:\*\* `CareFlow\_Dashboard.pbix`
+
+# \*\*Data:\*\* Synthetic patient event dataset
+
+#
+
+# The dashboard presents patient activity summaries, patient-level journeys, elapsed-time transition analysis, Re-Triage patterns, and PM4Py process discovery results.
+
+#
+
+# \## 2. Dashboard Pages
+
+#
+
+# \### Page 1 — Executive Overview
+
+#
+
+# \*\*Purpose:\*\* Present a high-level summary of patient cases and recorded hospital activities.
+
+#
+
+# \*\*KPI cards:\*\*
+
+# \- Total Patients
+
+# \- Total Events
+
+# \- Re-Triage Events
+
+# \- Re-Triage Rate
+
+# \- Average Journey Duration
+
+#
+
+# \*\*Analytical visuals:\*\*
+
+# \- Activity distribution
+
+# \- Patient activity summaries
+
+#
+
+# \*\*Verified dataset values:\*\*
+
+# \- Total Patients: 1,000
+
+# \- Total Events: 5,952
+
+# \- Re-Triage Events: 245
+
+# \- Re-Triage Rate: 24.50%
+
+#
+
+# \### Page 2 — Patient Journey
+
+#
+
+# \*\*Purpose:\*\* Explore recorded patient activity sequences at case level.
+
+#
+
+# \*\*Visuals and components:\*\*
+
+# \- Patient case selector
+
+# \- Patient Activity Sequence
+
+# \- Patient event details table
+
+# \- Patient Re-Triage Status
+
+#
+
+# \*\*Expected behavior:\*\*
+
+# \- Selecting a patient case should update the relevant patient-level visuals.
+
+# \- Activity records should be displayed in chronological order.
+
+# \- Event details should correspond to the selected case.
+
+#
+
+# \### Page 3 — Bottleneck Analysis
+
+#
+
+# \*\*Purpose:\*\* Analyze elapsed intervals and transition patterns between consecutive recorded activities.
+
+#
+
+# \*\*KPI cards:\*\*
+
+# \- Recorded Transitions
+
+# \- Unique Transition Types
+
+# \- Re-Triage Transition Types
+
+# \- Total Patient Cases
+
+#
+
+# \*\*Visuals:\*\*
+
+# \- Top 5 Process Bottlenecks by P90 elapsed time
+
+# \- Re-Triage Transition Patterns
+
+# \- Patient Process Flow — Transition Frequency
+
+# \- Average Elapsed Time Between Activities
+
+#
+
+# \*\*Verified dataset values:\*\*
+
+# \- Recorded Transitions: 4,952
+
+# \- Unique Transition Types: 12
+
+# \- Re-Triage Transition Types: 4
+
+# \- Total Patient Cases: 1,000
+
+#
+
+# \*\*Top five transitions by P90 elapsed time:\*\*
+
+#
+
+# | Activity transition | P90 elapsed time |
+
+# |---|---:|
+
+# | Doctor Consultation → Re-Triage | 42.0 minutes |
+
+# | Doctor Consultation → X-Ray | 41.6 minutes |
+
+# | X-Ray → Treatment | 41.3 minutes |
+
+# | Registration → Triage | 41.0 minutes |
+
+# | Treatment → Discharge | 41.0 minutes |
+
+#
+
+# \*\*Interpretation:\*\* These values represent differences between consecutive recorded event timestamps. They are not verified hospital waiting times and do not establish operational causality.
+
+#
+
+# \### Page 4 — Process Discovery
+
+#
+
+# \*\*Purpose:\*\* Present process discovery results generated using PM4Py.
+
+#
+
+# \*\*KPI cards:\*\*
+
+# \- Start Activities
+
+# \- End Activities
+
+# \- Cases Started
+
+# \- Cases Completed
+
+#
+
+# \*\*Additional visuals:\*\*
+
+# \- Start Activity Summary
+
+# \- End Activity Summary
+
+# \- Process Discovery Summary
+
+#
+
+# \*\*Verified discovery results:\*\*
+
+# \- Start Activities: 1
+
+# \- End Activities: 1
+
+# \- Cases Started: 1,000
+
+# \- Cases Completed: 1,000
+
+# \- DFG Transitions: 12
+
+# \- Start Activity: Registration
+
+# \- End Activity: Discharge
+
+#
+
+# This page presents process discovery results. Formal process conformance metrics are not currently implemented.
+
+#
+
+# \## 3. Data Sources
+
+#
+
+# \### Source dataset
+
+#
+
+# `data/raw/patient\_events.csv`
+
+#
+
+# The synthetic event log includes:
+
+# \- Event\_ID
+
+# \- Case\_ID
+
+# \- Activity\_Name
+
+# \- Timestamp
+
+# \- Department
+
+# \- Doctor\_ID
+
+# \- Paperwork\_Status
+
+#
+
+# \### Supporting Power BI exports
+
+#
+
+# `outputs/powerbi/`
+
+# \- `patient\_journey\_summary.csv`
+
+# \- `activity\_kpi\_summary.csv`
+
+# \- `daily\_activity\_trend.csv`
+
+#
+
+# \### Bottleneck analysis outputs
+
+#
+
+# `outputs/bottleneck\_analysis/`
+
+# \- `bottleneck\_transition\_summary.csv`
+
+# \- `retriage\_transition\_analysis.csv`
+
+# \- `top\_5\_bottlenecks.csv`
+
+#
+
+# \### PM4Py discovery outputs
+
+#
+
+# `outputs/pm4py/`
+
+# \- `pm4py\_dfg.csv`
+
+# \- `pm4py\_start\_activities.csv`
+
+# \- `pm4py\_end\_activities.csv`
+
+# \- `pm4py\_performance\_dfg.csv`
+
+# \- `pm4py\_process\_tree.txt`
+
+#
+
+# These files are generated by the Python modules and excluded from Git.
+
+#
+
+# \## 4. KPI Definitions
+
+#
+
+# 1\. \*\*Total Patients:\*\* Distinct count of valid Case\_ID values.
+
+# 2\. \*\*Total Events:\*\* Count of validated Event\_ID records.
+
+# 3\. \*\*Re-Triage Events:\*\* Number of recorded events with Activity\_Name equal to Re-Triage.
+
+# 4\. \*\*Re-Triage Rate:\*\* Number of distinct patient cases containing at least one Re-Triage event divided by total valid patient cases, multiplied by 100.
+
+# 5\. \*\*Average Journey Duration:\*\* Average difference between the first and last recorded timestamps for each patient case, expressed in minutes.
+
+# 6\. \*\*Recorded Transitions:\*\* Number of consecutive event pairs within patient cases.
+
+# 7\. \*\*Unique Transition Types:\*\* Number of distinct source and destination activity combinations.
+
+# 8\. \*\*P90 Elapsed Time:\*\* 90th percentile of the recorded elapsed intervals for a transition type.
+
+# 9\. \*\*Start Activities:\*\* Activities identified as the first activity in each process case.
+
+# 10\. \*\*End Activities:\*\* Activities identified as the final activity in each process case.
+
+#
+
+# \## 5. Data Validation Requirements
+
+#
+
+# \- Validate unique Event\_ID values.
+
+# \- Check required columns and data types.
+
+# \- Confirm valid Case\_ID and Activity\_Name values.
+
+# \- Sort events chronologically within each case.
+
+# \- Verify transition counts against source event records.
+
+# \- Validate patient and activity totals in dashboard exports.
+
+# \- Check KPI consistency between Python, SQL/dbt, and Power BI where comparable outputs are available.
+
+# \- Interpret missing Doctor\_ID values according to activity context.
+
+#
+
+# \## 6. Design and Usability Requirements
+
+#
+
+# \- Use consistent dashboard titles and terminology.
+
+# \- Use readable KPI cards and chart labels.
+
+# \- Maintain consistent units for elapsed-time measures.
+
+# \- Display clear activity names and transition labels.
+
+# \- Verify slicer interactions and patient-level filtering.
+
+# \- Avoid overcrowding visuals.
+
+# \- Ensure all report pages have consistent navigation.
+
+#
+
+# \## 7. Limitations
+
+#
+
+# \- All records are synthetic.
+
+# \- Elapsed time between recorded events is not equivalent to verified hospital waiting time.
+
+# \- Transition patterns are descriptive and do not prove causality.
+
+# \- Formal conformance analysis requires an agreed reference pathway and deviation rules.
+
+# \- Graphviz is an optional dependency for PM4Py process diagram visualization.
+
+#
+
+# \## 8. Implementation Status
+
+#
+
+# The current Power BI report contains four implemented pages:
+
+#
+
+# 1\. Executive Overview
+
+# 2\. Patient Journey
+
+# 3\. Bottleneck Analysis
+
+# 4\. Process Discovery
+
+#
+
+# The bottleneck and PM4Py analysis modules have executed successfully against the current dataset.
+
+#
+
+# Final visual interaction checks, export validation, and cross-platform KPI reconciliation remain part of final project verification.
+
+#
+
+# \---
+
+#
+
+# \*\*Project:\*\* CareFlow — Clinical Pathway Process Mining
+
+# \*\*Team Responsibility:\*\* Member 4 — Power BI and Integration

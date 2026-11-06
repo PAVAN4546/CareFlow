@@ -13,9 +13,25 @@ CALCULATE(
     )
 )
 
-Re-triage Rate =
+Patients With Re-Triage =
+CALCULATE(
+    DISTINCTCOUNT(patient_events[Case_ID]),
+    FILTER(
+        patient_events,
+        TRIM(patient_events[Activity_Name]) = "Re-Triage"
+    )
+)
+
+Patients With Re-Triage % =
+DIVIDE(
+    [Patients With Re-Triage],
+    [Total Patients],
+    0
+)
+
+Re-triage Events per 100 Patients =
 DIVIDE(
     [Re-triage Events],
     [Total Patients],
     0
-)
+) * 100

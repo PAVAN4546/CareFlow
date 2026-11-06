@@ -7,11 +7,12 @@ from pathlib import Path
 
 def parse_timestamp(value):
     """Parse timestamps consistently, including UTC-aware timestamps."""
-    parsed = datetime.fromisoformat(value.strip())
-
+    # Preserve support for UTC timestamps ending in Z.
+    parsed = datetime.fromisoformat(
+        value.strip().replace("Z", "+00:00")  # noqa: FURB162
+    )
     if parsed.tzinfo is not None:
         parsed = parsed.astimezone(UTC).replace(tzinfo=None)
-
     return parsed
 
 
@@ -30,10 +31,8 @@ def analyze_process_insights(
 
     with input_file.open("r", newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
-
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
             raise ValueError(f"Dataset must contain these columns: {sorted(required)}")
-
         events = list(reader)
 
     if not events:
@@ -51,9 +50,7 @@ def analyze_process_insights(
         timestamp = (event.get("Timestamp") or "").strip()
 
         if not case_id or not activity or not timestamp:
-            raise ValueError(
-                "Every event must have Case_ID, Activity_Name, and Timestamp."
-            )
+            raise ValueError("Every event must have Case_ID, Activity_Name, and Timestamp.")
 
         journeys[case_id].append(
             {
@@ -61,7 +58,6 @@ def analyze_process_insights(
                 "timestamp": parse_timestamp(timestamp),
             }
         )
-
         activity_counts[activity] += 1
 
         if activity.casefold() == "re-triage":
@@ -73,46 +69,29 @@ def analyze_process_insights(
 
     for case_events in journeys.values():
         case_events.sort(key=lambda item: item["timestamp"])
-
         activities = [event["activity"] for event in case_events]
         variant_counts[" > ".join(activities)] += 1
 
         for previous, current in pairwise(case_events):
             transitions[(previous["activity"], current["activity"])] += 1
 
-        duration = (
-            case_events[-1]["timestamp"] - case_events[0]["timestamp"]
-        ).total_seconds() / 60
-
+        duration = (case_events[-1]["timestamp"] - case_events[0]["timestamp"]).total_seconds() / 60
         durations.append(duration)
 
     total_cases = len(journeys)
     total_events = len(events)
-
     top_transition = transitions.most_common(1)
     top_variant = variant_counts.most_common(1)
 
     metrics = [
-        (
-            "total_events",
-            total_events,
-            "Number of event rows in the input dataset.",
-        ),
-        (
-            "unique_patient_cases",
-            total_cases,
-            "Number of distinct Case_ID values.",
-        ),
+        ("total_events", total_events, "Number of event rows in the input dataset."),
+        ("unique_patient_cases", total_cases, "Number of distinct Case_ID values."),
         (
             "distinct_activities",
             len(activity_counts),
             "Number of distinct activity names.",
         ),
-        (
-            "retriage_events",
-            retriage_events,
-            "Number of event rows named Re-Triage.",
-        ),
+        ("retriage_events", retriage_events, "Number of event rows named Re-Triage."),
         (
             "patients_with_retriage",
             len(retriage_cases),
@@ -165,7 +144,6 @@ def analyze_process_insights(
     ]
 
     output_file.parent.mkdir(parents=True, exist_ok=True)
-
     with output_file.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(["metric_name", "metric_value", "definition"])

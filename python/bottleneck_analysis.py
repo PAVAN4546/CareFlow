@@ -46,9 +46,7 @@ def analyze_bottlenecks():
 
     df["Previous_Timestamp"] = df.groupby("Case_ID")["Timestamp"].shift(1)
 
-    df["Elapsed_Seconds"] = (
-        df["Timestamp"] - df["Previous_Timestamp"]
-    ).dt.total_seconds()
+    df["Elapsed_Seconds"] = (df["Timestamp"] - df["Previous_Timestamp"]).dt.total_seconds()
 
     transitions = df.dropna(subset=["Previous_Activity", "Elapsed_Seconds"]).copy()
 
@@ -107,9 +105,7 @@ def analyze_bottlenecks():
     ]
 
     for column in time_columns:
-        summary[column.replace("_seconds", "_minutes")] = (summary[column] / 60).round(
-            2
-        )
+        summary[column.replace("_seconds", "_minutes")] = (summary[column] / 60).round(2)
 
     summary = summary.sort_values(
         "mean_minutes",
@@ -125,8 +121,7 @@ def analyze_bottlenecks():
 
     # Extract transitions involving Re-Triage.
     retriage = summary[
-        summary["from_activity"].eq("Re-Triage")
-        | summary["to_activity"].eq("Re-Triage")
+        summary["from_activity"].eq("Re-Triage") | summary["to_activity"].eq("Re-Triage")
     ].copy()
 
     retriage.to_csv(

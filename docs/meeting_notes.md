@@ -1,114 +1,161 @@
-\# CareFlow Team Meeting Notes
+\# CareFlow â€“ Meeting Notes
 
 
 
-\## Project
+This document records actual project meetings, discussions, decisions, and assigned action items. Add entries only when the meeting or discussion has taken place.
 
-CareFlow: Clinical Pathway Process Mining
 
 
+\---
 
-\## Project Objective
 
-Analyze simulated emergency department patient
 
-pathways to understand activity patterns, patient
+\## Meeting Record Template
 
-journeys, re-triage and potential bottlenecks.
 
 
+\### Meeting Details
 
-\## Team Responsibilities
 
 
+\- \*\*Date:\*\*
 
-\### Member 1 - Data
+\- \*\*Time:\*\*
 
-\- Synthetic patient event generation.
+\- \*\*Meeting Mode / Platform:\*\*
 
-\- Data validation.
+\- \*\*Attendees:\*\*
 
-\- Data quality reporting.
+\- \*\*Meeting Lead:\*\*
 
-\- Dataset documentation.
 
 
+\### Agenda
 
-\### Member 2 - BigQuery and dbt
 
-\- BigQuery setup.
 
-\- Data ingestion.
+1\.
 
-\- SQL transformations.
+2\.
 
-\- Analytical models and KPI outputs.
+3\.
 
 
 
-\### Member 3 - Process Mining
+\### Discussion Summary
 
-\- Patient journey analysis.
 
-\- Activity transitions.
 
-\- Re-triage analysis.
+| Topic | Discussion / Updates |
 
-\- Process discovery.
+|---|---|
 
+| Data Generation and Validation | |
 
+| BigQuery and dbt | |
 
-\### Member 4 - Power BI and Integration
+| Process Mining | |
 
-\- Dashboard development.
+| Power BI Dashboard | |
 
-\- Analytical output integration.
+| Integration and Testing | |
 
-\- Dashboard testing.
+| Project Risks / Blockers | |
 
-\- Final demonstration.
 
 
+\### Decisions Made
 
-\## Integration Requirements
 
 
+| No. | Decision | Reason / Notes |
 
-\- All members use the shared GitHub repository.
+|---|---|---|
 
-\- Each module must provide documented outputs.
+| 1 | | |
 
-\- Analytical outputs must be consistent with
+| 2 | | |
 
-&#x20; the validated source dataset.
 
-\- Changes must be committed to the appropriate branch.
 
-\- Final outputs must be integrated for demonstration.
+\### Action Items
 
 
 
-\## Current Data Module Baseline
+| No. | Task | Assigned Member | Target Date | Status |
 
+|---|---|---|---|---|
 
+| 1 | | | | Pending |
 
-\- Patient cases: 1000
+| 2 | | | | Pending |
 
-\- Events: 5952
+| 3 | | | | Pending |
 
-\- Activity types: 8
 
-\- Duplicate Event IDs: 0
 
+\### Blockers and Support Required
 
 
-\## Next Phase
 
+\- \*\*Blocker:\*\*
 
+\- \*\*Impact:\*\*
 
-Complete Member 1 documentation and hand over
+\- \*\*Required Support:\*\*
 
-the validated dataset to Member 2 for BigQuery
 
-and dbt implementation.
 
+\### Next Meeting
+
+
+
+\- \*\*Proposed Date:\*\*
+
+\- \*\*Agenda:\*\*
+
+
+
+\---
+
+
+
+\## Project Coordination Reference
+
+
+
+The project has four technical workstreams:
+
+
+
+| Workstream | Responsibility |
+
+|---|---|
+
+| Member 1 | Synthetic data generation and data validation |
+
+| Member 2 | BigQuery and dbt data transformation |
+
+| Member 3 | Process mining and process analysis |
+
+| Member 4 | Power BI dashboards and integration |
+
+
+
+\*\*Repository:\*\* https://github.com/PAVAN4546/CareFlow
+
+
+
+All team members should coordinate changes through the shared repository and document meaningful contributions.
+
+
+
+\---
+
+
+
+\## Meeting Record History
+
+
+
+Add completed meeting records below, using the template above. Do not treat the project coordination reference as a record of a meeting or as evidence that a decision was made.
