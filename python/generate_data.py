@@ -35,9 +35,8 @@ def generate_patient_data(
         case_id = f"CASE_{patient_num:05d}"
 
         # Patients arrive at different times.
-        current_time = (
-            pd.Timestamp("2026-01-01")
-            + pd.Timedelta(minutes=int(rng.integers(0, 30 * 24 * 60)))
+        current_time = pd.Timestamp("2026-01-01") + pd.Timedelta(
+            minutes=int(rng.integers(0, 30 * 24 * 60))
         )
 
         # Each patient follows an emergency-room pathway.
@@ -56,20 +55,22 @@ def generate_patient_data(
 
         # Some patients return to triage for reassessment.
         if rng.random() < loopback_probability:
-            activities.extend([
-                ("Re-Triage", "Emergency"),
-                ("Doctor Consultation", "Emergency"),
-            ])
+            activities.extend(
+                [
+                    ("Re-Triage", "Emergency"),
+                    ("Doctor Consultation", "Emergency"),
+                ]
+            )
 
-        activities.extend([
-            ("Treatment", "Emergency"),
-            ("Discharge", "Emergency"),
-        ])
+        activities.extend(
+            [
+                ("Treatment", "Emergency"),
+                ("Discharge", "Emergency"),
+            ]
+        )
 
         for activity, department in activities:
-            current_time += pd.Timedelta(
-                minutes=int(rng.integers(5, 46))
-            )
+            current_time += pd.Timedelta(minutes=int(rng.integers(5, 46)))
 
             paperwork = (
                 "Pending"
@@ -83,15 +84,17 @@ def generate_patient_data(
                 else None
             )
 
-            events.append({
-                "Event_ID": f"EVT_{len(events) + 1:07d}",
-                "Case_ID": case_id,
-                "Activity_Name": activity,
-                "Timestamp": current_time,
-                "Department": department,
-                "Doctor_ID": doctor_id,
-                "Paperwork_Status": paperwork,
-            })
+            events.append(
+                {
+                    "Event_ID": f"EVT_{len(events) + 1:07d}",
+                    "Case_ID": case_id,
+                    "Activity_Name": activity,
+                    "Timestamp": current_time,
+                    "Department": department,
+                    "Doctor_ID": doctor_id,
+                    "Paperwork_Status": paperwork,
+                }
+            )
 
     df = pd.DataFrame(events, columns=COLUMNS)
 
