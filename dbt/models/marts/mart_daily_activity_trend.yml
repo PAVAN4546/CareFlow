@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: mart_daily_activity_trend
+    description: "Daily patient activity trends and activity-specific event counts."
+
+    columns:
+      - name: activity_date
+        description: "Date on which patient events occurred."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: total_events
+        description: "Total events recorded on the date."
+        data_tests:
+          - not_null
+
+      - name: unique_patients
+        description: "Distinct patient cases active on the date."
+        data_tests:
+          - not_null
+
+      - name: registration_events
+        data_tests:
+          - not_null
+
+      - name: triage_events
+        data_tests:
+          - not_null
+
+      - name: doctor_consultation_events
+        data_tests:
+          - not_null
+
+      - name: lab_test_events
+        data_tests:
+          - not_null
+
+      - name: x_ray_events
+        data_tests:
+          - not_null
+
+      - name: retriage_events
+        data_tests:
+          - not_null
+
+      - name: treatment_events
+        data_tests:
+          - not_null
+
+      - name: discharge_events
+        data_tests:
+          - not_null

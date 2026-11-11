@@ -19,9 +19,7 @@ def test_unknown_activity_is_rejected(tmp_path):
     errors = validate_data(csv_path)
 
     assert "Activity_Name contains unknown activity values." in errors
-import pandas as pd
 
-from python.validate_data import validate_data
 
 
 def test_all_allowed_activities_are_accepted(tmp_path):

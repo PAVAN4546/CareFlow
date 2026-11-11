@@ -51,20 +51,21 @@ def test_invalid_paperwork_status_is_detected(tmp_path):
 
 
 def test_out_of_order_timestamps_are_detected(tmp_path):
-    import pandas as pd
 
-    df = pd.DataFrame({
-        "Event_ID": ["EVT_001", "EVT_002"],
-        "Case_ID": ["CASE_001", "CASE_001"],
-        "Activity_Name": ["Registration", "Triage"],
-        "Timestamp": [
-            "2026-01-02 10:00:00",
-            "2026-01-02 09:00:00",
-        ],
-        "Department": ["Reception", "Emergency"],
-        "Doctor_ID": [None, None],
-        "Paperwork_Status": ["Complete", "Complete"],
-    })
+    df = pd.DataFrame(
+        {
+            "Event_ID": ["EVT_001", "EVT_002"],
+            "Case_ID": ["CASE_001", "CASE_001"],
+            "Activity_Name": ["Registration", "Triage"],
+            "Timestamp": [
+                "2026-01-02 10:00:00",
+                "2026-01-02 09:00:00",
+            ],
+            "Department": ["Reception", "Emergency"],
+            "Doctor_ID": [None, None],
+            "Paperwork_Status": ["Complete", "Complete"],
+        }
+    )
 
     csv_path = tmp_path / "out_of_order.csv"
     df.to_csv(csv_path, index=False)
@@ -73,6 +74,7 @@ def test_out_of_order_timestamps_are_detected(tmp_path):
 
     assert any("chronological" in error for error in errors)
 
+
 def test_blank_case_id_is_detected(tmp_path):
     df = generate_patient_data(patients=5, seed=42)
     df.loc[0, "Case_ID"] = "   "
@@ -80,3 +82,27 @@ def test_blank_case_id_is_detected(tmp_path):
     errors = validate_data(save_csv(df, tmp_path))
 
     assert any("Case_ID" in error for error in errors)
+def test_invalid_timestamp_is_detected(tmp_path):
+    df = generate_patient_data(patients=5, seed=42)
+    df.loc[0, "Timestamp"] = "invalid-date"
+
+    errors = validate_data(save_csv(df, tmp_path))
+
+    assert any("invalid" in error.lower() for error in errors)
+
+
+def test_blank_doctor_id_for_required_activity_is_detected(tmp_path):
+    df = generate_patient_data(patients=5, seed=42)
+
+    index = df.index[
+        df["Activity_Name"] == "Doctor Consultation"
+    ][0]
+
+    df.loc[index, "Doctor_ID"] = "   "
+
+    errors = validate_data(save_csv(df, tmp_path))
+
+    assert any(
+        "Doctor-required activities" in error
+        for error in errors
+    )
